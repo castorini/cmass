@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://cmass.tech/leaderboard/systems/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CMASS System Info">
-<meta property="og:description" content="Harnesses, BM25 settings, models, evaluation notes and tool usage for CMASS search agents.">
+<meta property="og:description" content="Harnesses, retrieval settings, models, evaluation notes and tool usage for CMASS search agents.">
 <meta property="og:url" content="https://cmass.tech/leaderboard/systems/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -111,6 +111,41 @@
   </div>
 </section>
 
+<section class="section" id="rarg">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">System details</p>
+      <h2 id="system-rargpp" tabindex="-1">RARG++</h2>
+    </div>
+    <div class="prose">
+      <p><a href="https://arxiv.org/abs/2607.24223v2">RARG++</a> combines dense candidate retrieval, paragraph previews and relevance-ranked lexical matches. The authors confirm GPT-6.1 Sol with high reasoning effort. The exported log schema and prompt match the public Python implementation that mirrors Pi/DCI-Agent-Lite, with a CMASS-specific document-materialization adapter.</p>
+      <p>This entry covers all 80 released BCP questions, with no missing or unanswered questions. Independent GPT-6.1 Sol high grading with the exact Piika scalar prompt, tools disabled and <code>store=false</code> gives <strong>73/80 (91.25%)</strong>, agreeing with every submitted verdict. TRQA, DSQA, HotpotQA and a matched closed-book evaluation are unavailable.</p>
+      <p>Each <code>embed_recall</code> call supplies a scope of 10,000 candidate documents and ten paragraph previews from the top 20 candidates. The logs also show lexical match reranking, with up to 500 collected matches reduced to 30 displayed hits. The authors report a compressed FAISS index. The matching public preset uses Qwen3-Embedding-4B for retrieval and embedding similarity for reranking; the exact submitted checkpoint, index revision and effective reranker configuration were not supplied.</p>
+      <p>P@all, R@all and H.G. count unique original documents displayed in recall previews and lexical search output, including later reads of saved search output. Scope membership and hidden pre-rerank matches are excluded. Opened documents and final citations were audited separately; every opened document had already appeared in displayed search output. All scope paths were checked against the exported ClimbMix ID mappings. Scores use the same frozen qrels and private inclusion/exclusion hops as the other entries; unjudged documents count as non-relevant and no qrels were expanded.</p>
+      <p>The recorded limit is 101 turns. Wall-clock and token limits were not supplied; eight runs lasted over 1,800 seconds and five over 3,600 seconds. The maximum observed elapsed time was about 174 minutes. These runs therefore do not establish a uniform 1,800-second comparison with JevGPT. Each question has one completed export and zero recorded resumes; earlier attempts and the final-attempt selection policy are unavailable.</p>
+      <p class="note"><a href="https://arxiv.org/abs/2607.24223v2">Paper</a> &middot; <a href="https://github.com/LeqsNaN/RARG">Harness code</a> &middot; <a href="https://github.com/LeqsNaN/RARG/tree/b0a51a16257e96bae48449403056374a292a43c2">Public code inspected</a> &middot; <a href="https://github.com/castorini/cmass/blob/main/evaluation/rarg_results.json">Aggregate results and provenance</a>. The inspected public revision is a source comparison; the exact submitted CMASS adapter revision is unavailable.</p>
+    </div>
+    <details class="tool-breakdown" id="rarg-tool-usage">
+      <summary>RARG++ tool usage</summary>
+      <p>Counts are totals across all 80 BCP questions. The main table shows their sum divided by 80. These tools have different semantics from Piika’s search/read calls and JevGPT’s tools. The read total includes one read of saved search output; internal retrieval and reranking operations are not additional agent tool calls.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="RARG++ tool counts">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">System</th><th scope="col">embed_recall</th><th scope="col">bash</th><th scope="col">read</th><th scope="col">Total</th><th scope="col">All calls / question</th></tr></thead>
+          <!-- rarg-tools:start -->
+          <tbody><tr><td>BCP</td><td>RARG++</td><td>339</td><td>1005</td><td>310</td><td>1654</td><td>20.7</td></tr></tbody>
+          <!-- rarg-tools:end -->
+        </table>
+      </div>
+    </details>
+    <details class="tool-breakdown" id="rarg-index-diagnostics">
+      <summary>RARG++ retrieval diagnostics and index availability</summary>
+      <p>The original-question first query is a prompt instruction, not an enforced constraint. In 77/80 runs the first query preserves the original word sequence after ignoring punctuation, case and whitespace; three change the wording. Using the actual first call’s 10,000 candidates gives 17.19% frozen-qrel recall and 61.46% hop coverage. These are internal candidate diagnostics, separate from the displayed-result metrics in the leaderboard.</p>
+      <p>The authors report approximate-versus-exact index overlap of about 81.1% at k=10, 83.1% at k=100, 86.9% at k=1,000 and 89.1% at k=10,000. This calibration used the same 10-million-document sample for both searches and 57 original questions from a previous run. It was not a full-corpus comparison or a test of agent-generated queries. k=50 and a matched-query, matched-corpus BM25 comparison were not measured. These sender-reported numbers have not been independently reproduced and do not measure evidence-retrieval quality.</p>
+      <p>The authors did not retain a separate archive of FP32 or normalized FP16 document embeddings. Original uncompressed vectors would require re-encoding. They offer to release the compressed index, ClimbMix document-ID mapping and usage instructions; an available release has not been established.</p>
+    </details>
+  </div>
+</section>
+
 <section class="section" id="run-settings">
   <div class="wrap">
     <div>
@@ -120,15 +155,15 @@
       </div>
       <dl class="defs">
         <dt>Agent harness</dt>
-        <dd>The baseline rows use <a href="https://github.com/castorini/piika">Piika</a>, a search-agent framework following the Pi-Serini design. The JevGPT-BM25 entry uses <a href="https://github.com/sunyasheng/JevGPT">JevGPT</a>, also based on Pi-Serini, with Jev-1.13.0 for evidence inspection.</dd>
+        <dd>The baseline rows use <a href="https://github.com/castorini/piika">Piika</a>, a search-agent framework following the Pi-Serini design. The JevGPT-BM25 entry uses <a href="https://github.com/sunyasheng/JevGPT">JevGPT</a>, also based on Pi-Serini, with Jev-1.13.0 for evidence inspection. RARG++ uses a Python harness mirroring Pi/DCI-Agent-Lite.</dd>
         <dt>Tools</dt>
-        <dd>Piika exposes <code>search</code> (at most five previews) and <code>read_document</code> (first 200 lines by default). JevGPT adds <code>read_search_results</code> and <code>jev_find</code>. Its internal evidence inspections are not additional displayed search hits.</dd>
+        <dd>Piika exposes <code>search</code> (at most five previews) and <code>read_document</code> (first 200 lines by default). JevGPT adds <code>read_search_results</code> and <code>jev_find</code>. Its internal evidence inspections are not additional displayed search hits. RARG++ exposes <code>embed_recall</code>, <code>bash</code> and <code>read</code>.</dd>
         <dt>Retriever</dt>
-        <dd>All entries shown here use BM25 over ClimbMix (k<sub>1</sub>&nbsp;=&nbsp;0.9, b&nbsp;=&nbsp;0.4). Piika uses the <a href="https://github.com/castorini/pyserini">Pyserini</a> 2.4.0 REST backend; JevGPT uses its ClimbMix adapter. No dense retriever or passage index is used by this JevGPT entry.</dd>
+        <dd>Piika and JevGPT-BM25 use BM25 over ClimbMix (k<sub>1</sub>&nbsp;=&nbsp;0.9, b&nbsp;=&nbsp;0.4). Piika uses the <a href="https://github.com/castorini/pyserini">Pyserini</a> 2.4.0 REST backend; JevGPT uses its ClimbMix adapter. RARG++ uses dense candidate retrieval followed by lexical exploration.</dd>
         <dt>Budgets</dt>
-        <dd>JevGPT uses 1,800 seconds per question. Piika baselines retain accepted earlier outputs and documented longer continuations; see the <a href="https://github.com/castorini/cmass/blob/main/evaluation/SETTINGS.md#budgets-continuation-and-termination">execution settings</a>.</dd>
+        <dd>JevGPT uses 1,800 seconds per question. RARG++ records a 101-turn limit; its wall-clock and token limits are unavailable. Piika baselines retain accepted earlier outputs and documented longer continuations; see the <a href="https://github.com/castorini/cmass/blob/main/evaluation/SETTINGS.md#budgets-continuation-and-termination">execution settings</a>.</dd>
         <dt>Reranker / evidence model</dt>
-        <dd>Piika uses no reranker. JevGPT uses Jev-1.13.0 for System One evidence inspection and selection; it does not rerank the displayed BM25 hits.</dd>
+        <dd>Piika uses no reranker. JevGPT uses Jev-1.13.0 for System One evidence inspection and selection; it does not rerank the displayed BM25 hits. RARG++ selects paragraph previews and reranks lexical matches; its effective model configuration is not fully available.</dd>
         <dt>Version</dt>
         <dd>CMASS v1.0, released on 25 October 2026 as <code>v2026.10.25</code>. P@all, R@all and H.G. depend on the qrels, so report the version you used.</dd>
       </dl>

@@ -33,6 +33,10 @@ def jevgpt_results() -> dict:
     return json.loads((ROOT / "evaluation/jevgpt_results.json").read_text())
 
 
+def rarg_results() -> dict:
+    return json.loads((ROOT / "evaluation/rarg_results.json").read_text())
+
+
 def table() -> dict:
     results = json.loads((ROOT / "evaluation/results.json").read_text())
     hops = json.loads((ROOT / "evaluation/hop_groundedness_results.json").read_text())["results"]
@@ -72,6 +76,21 @@ def table() -> dict:
             hg=r["hop_groundedness_percent"]))
     if seen != {(ds, system) for ds, _ in SETS for system in jev["systems"]}:
         raise ValueError("Expected every released dataset for each included JevGPT system")
+    rarg = rarg_results()
+    if rarg["dataset_release"] != results["qrels_release"] or rarg["versions"]["dataset-source"] != results["dataset_revision"]:
+        raise ValueError("Leaderboard systems must use the same pinned qrels")
+    if rarg["scope"] != ["bcp"] or len(rarg["results"]) != 1:
+        raise ValueError("Only the verified RARG++ BCP cohort is included")
+    r = rarg["results"][0]
+    if r["dataset"] != "bcp" or r["system"] != "RARG++" or r["questions"] != COUNTS["bcp"]:
+        raise ValueError("Expected the complete RARG++ BCP cohort")
+    if rarg["accuracy_judge"]["graded"] != r["questions"] or r["independent_accuracy_percent"] is None:
+        raise ValueError("Independent accuracy is required for ranking")
+    data["bcp"].append(dict(
+        system="RARG++", model="sol", harness="RARG++", info_anchor="system-rargpp",
+        tool_anchor="rarg-tool-usage", acc=r["independent_accuracy_percent"], relaxed=None,
+        cb=None, tc=r["mean_tool_calls"], p_all=r["precision_at_all_percent"],
+        r_all=r["recall_at_all_percent"], hg=r["hop_groundedness_percent"]))
     return data
 
 
@@ -101,14 +120,14 @@ def rows() -> list[str]:
                     value = '<span aria-label="Unavailable" title="Not evaluated for this system">—</span>'
                 else:
                     value = str(one_decimal(r[c]))
-                if c == "tc" and r["harness"] == "JevGPT":
-                    value = f'<a class="tool-detail" href="systems/#jev-tool-usage" target="_blank" rel="noopener" title="Mean total tool calls per question; breakdown opens in a new tab">{value}</a>'
+                tool_anchor = r.get("tool_anchor", "jev-tool-usage" if r["harness"] == "JevGPT" else None)
+                if c == "tc" and tool_anchor:
+                    value = f'<a class="tool-detail" href="systems/#{tool_anchor}" target="_blank" rel="noopener" title="Mean total tool calls per question; breakdown opens in a new tab">{value}</a>'
                 if c == "acc" and r["relaxed"] is not None:
                     value += f'<span class="cell-sub relaxed">{one_decimal(r["relaxed"])} relaxed</span>'
                 cells.append(f'<td class="{" ".join(cls)}">{value}</td>')
-            is_jev = r["harness"] == "JevGPT"
-            info_url = "systems/#system-" + r["system"].lower()
-            title = link(info_url, r["system"] if is_jev else name, new_tab=True)
+            info_url = "systems/#" + r.get("info_anchor", "system-" + r["system"].lower())
+            title = link(info_url, name if r["harness"] == "Piika" else r["system"], new_tab=True)
             detail = link(info_url, "System info ↗", new_tab=True)
             model = f'<td class="model">{title}<span class="cell-sub">{detail}</span></td>'
             out.append(f'            <tr data-system="{r["system"]}"><td class="rank">{rank}</td>{model}{"".join(cells)}</tr>')
@@ -143,9 +162,16 @@ def piika_models() -> list[str]:
     return out
 
 
+def rarg_tool_rows() -> list[str]:
+    r = rarg_results()["results"][0]
+    values = ["BCP", "RARG++"] + [str(r["tool_calls"][t]) for t in ("embed_recall", "bash", "read")]
+    values += [str(r["total_tool_calls"]), str(one_decimal(r["mean_tool_calls"]))]
+    return ['          <tbody><tr>' + ''.join(f'<td>{html.escape(v)}</td>' for v in values) + '</tr></tbody>']
+
+
 def main() -> None:
     for page, sections in [(PAGE, [("rows", rows())]),
-                           (SYSTEM_PAGE, [("jev-tools", tool_rows()), ("piika-models", piika_models())])]:
+                           (SYSTEM_PAGE, [("jev-tools", tool_rows()), ("rarg-tools", rarg_tool_rows()), ("piika-models", piika_models())])]:
         text = page.read_text()
         for name, content in sections:
             start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"

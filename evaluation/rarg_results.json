@@ -1,0 +1,129 @@
+{
+  "status": "leaderboard_accuracy_verified",
+  "system": "RARG++",
+  "dataset_release": "v2026.10.25",
+  "versions": {
+    "dataset-source": "b45390693461d948d47fdd835f27b46026b5e2a2",
+    "cmass-code": "5461df131d6cbe7c84e4d4fd18849da01310f1bd",
+    "public-rarg-code-inspected": "b0a51a16257e96bae48449403056374a292a43c2",
+    "submitted-rarg-code": null
+  },
+  "archive_sha256": "50c92db59857f7e61fdeb8ea44280e4b765b67f9527480990c6a4a76374cd2ec",
+  "paper_url": "https://arxiv.org/abs/2607.24223v2",
+  "code_url": "https://github.com/LeqsNaN/RARG",
+  "model": "gpt-6.1-sol",
+  "reasoning": "high",
+  "reasoning_provenance": "Author-confirmed; effective generation requests were not exported.",
+  "harness": "Python implementation mirroring Pi/DCI-Agent-Lite with a CMASS materialization adapter; inferred from the matching public source and exported log schema.",
+  "retriever": "Dense recall through a trained compressed FAISS index (author-reported).",
+  "reranker": "Paragraph preview selection and lexical match reranking are observed in the logs. The public matching preset uses Qwen3-Embedding-4B for embedding similarity; the exact submitted checkpoint and configuration are unavailable.",
+  "candidate_depth_per_recall": 10000,
+  "configured_max_turns": 101,
+  "research_budget_seconds": null,
+  "token_budget": null,
+  "observed_elapsed_seconds": {
+    "minimum": 271.77021,
+    "mean": 1152.9367639499997,
+    "maximum": 10462.263431,
+    "questions_over_1800_seconds": 8,
+    "questions_over_3600_seconds": 5
+  },
+  "retrieval_view": "surfaced_docids: displayed embed_recall previews plus displayed lexical search matches, including later reads of search-output files. Native document reads and the internal 10,000-document candidate pools are excluded.",
+  "aggregation": "Question macro average across all 80 BCP questions; other datasets are unavailable.",
+  "qrels_limitation": "Frozen v2026.10.25 qrels; unjudged documents count as non-relevant. No expansion.",
+  "accuracy_judge": {
+    "model": "gpt-6.1-sol",
+    "reasoning": "high",
+    "tools": [],
+    "store": false,
+    "prompt_source": "Exact published Piika scalar prompt and pinned CMASS protocol, verified against the Piika renderer.",
+    "scalar_source_sha256": "9ede807c70adfb86f0e3555813867e025d6895f748a1c65a538f9b92208aebff",
+    "graded": 80,
+    "disagreement_questions": 0
+  },
+  "scope": [
+    "bcp"
+  ],
+  "unevaluated_datasets": [
+    "trqa",
+    "dsqa",
+    "hotpotqa"
+  ],
+  "selection_history_limitation": "One completed export per question; zero resumes. Earlier-attempt history and final-attempt selection policy were not supplied.",
+  "missing_provenance": [
+    "Submitted CMASS adapter/source commit and effective retrieval configuration, including embedding checkpoint/index revision and preview/match reranker settings",
+    "Configured wall-clock and token limits (101-turn limit is recorded; generation reasoning high is author-confirmed)",
+    "Prior-attempt history and selected-final-attempt policy"
+  ],
+  "tool_usage": "embed_recall, bash and read totals are distinct from Piika search/read and JevGPT tools. Internal candidate scoring does not add agent tool calls.",
+  "results": [
+    {
+      "dataset": "bcp",
+      "system": "RARG++",
+      "questions": 80,
+      "independent_correct": 73,
+      "independent_accuracy_percent": 91.25,
+      "sender_correct": 73,
+      "sender_accuracy_percent": 91.25,
+      "recall_at_all_percent": 17.918917124181345,
+      "precision_at_all_percent": 14.708076282587069,
+      "hop_groundedness_percent": 81.58669108669109,
+      "inclusion_hop_groundedness_percent": 84.85809676434677,
+      "exclusion_hop_groundedness_percent": 36.875,
+      "exclusion_eligible_questions": 16,
+      "retained_hops": 582,
+      "tool_calls": {
+        "embed_recall": 339,
+        "bash": 1005,
+        "read": 310
+      },
+      "total_tool_calls": 1654,
+      "mean_tool_calls": 20.675,
+      "closed_book_accuracy_percent": null
+    }
+  ],
+  "first_dense_call_diagnostic": {
+    "questions": 80,
+    "candidate_k": 10000,
+    "query_basis": "Actual first embed_recall query from each submitted trajectory; no enforced original-question constraint",
+    "query_comparison": {
+      "exact": 55,
+      "same_words_with_punctuation_or_case_changes": 13,
+      "whitespace_only": 9,
+      "changed_word_sequence": 3
+    },
+    "same_word_sequence_ignoring_case_punctuation_whitespace": 77,
+    "recall_at_10000_percent": 17.189244391921612,
+    "precision_at_10000_percent": 0.25825,
+    "hop_coverage_percent": 61.45762744200245,
+    "aggregation": "Question macro average over all 80 questions; same frozen CMASS qrels and private hops as primary scores",
+    "leaderboard_use": false,
+    "meaning": "First dense candidate pool evidence coverage, distinct from displayed search-returned metrics and from approximate-versus-exact index overlap"
+  },
+  "index_approximation_diagnostic": {
+    "status": "sender_reported_not_independently_reproduced",
+    "metric": "Approximate-versus-exact overlap@k",
+    "document_sample_size": 10000000,
+    "questions": 57,
+    "queries": "Original questions from a previous run",
+    "same_corpus_sample_for_both_searches": true,
+    "full_corpus_comparison": false,
+    "agent_generated_queries_tested": false,
+    "approximately_percent": {
+      "10": 81.1,
+      "100": 83.1,
+      "1000": 86.9,
+      "10000": 89.1
+    },
+    "k50": null,
+    "matched_query_corpus_bm25_comparison": "Not measured",
+    "interpretation": "Index approximation diagnostic; does not measure qrel evidence recall, precision, hop groundedness, or answer accuracy"
+  },
+  "embedding_archive": {
+    "format": "Trained compressed FAISS index",
+    "provenance": "Author-reported; actual index and configuration not supplied",
+    "uncompressed_vectors": "No separate archive of FP32 or normalized FP16 embeddings was retained",
+    "original_vector_recovery": "Original embeddings are not recoverable from the compressed index; a new encoding pass would be needed for uncompressed originals",
+    "release_status": "Authors offer to release the compressed index, ClimbMix document-ID mapping and usage instructions; release is not established by this email"
+  }
+}
