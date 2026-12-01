@@ -376,10 +376,9 @@ table.data td:last-child, table.data th:last-child { padding-right: 0; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
-.system-models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.75rem; }
-.system-model { border-top: 1px solid var(--line); padding-top: 1rem; }
-.system-model h3 { margin: 0 0 .5rem; font: 600 1.125rem/1.3 var(--serif); }
-.system-model p { margin: 0; color: var(--muted); font-size: .9375rem; }
+.system-index { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; margin-top: 1.5rem; }
+.system-entry .prose { max-width: 78ch; }
+.system-entry h3 { margin: 2rem 0 1rem; font: 600 1.25rem/1.3 var(--serif); }
 .table-scroll-hint { display: none; }
 @media (max-width: 960px) { .table-scroll-hint { display: block; } }
 table.board { min-width: 51rem; }
@@ -477,7 +476,6 @@ table.board .tool-detail { color: inherit; white-space: nowrap; text-decoration-
   .defs dd { margin-bottom: .6rem; }
   .wide-only { display: none; }
   .narrow-only { display: inline; }
-  .system-models { grid-template-columns: minmax(0, 1fr); }
   table.board th, table.board td { padding-inline: .6rem; }
   table.board .rank { width: 1rem; }
   table.board .model a { font-size: .8125rem; }

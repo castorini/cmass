@@ -152,16 +152,6 @@ def tool_rows() -> list[str]:
     return out
 
 
-def piika_models() -> list[str]:
-    out = []
-    for model, (name, url, org, kind, note) in MODELS.items():
-        out.append(f'      <article class="system-model" id="system-piika-{model}" tabindex="-1">')
-        out.append(f'        <h3>{link(url, name)}</h3>')
-        out.append(f'        <p>{org} &middot; {kind} &middot; {note}</p>')
-        out.append('      </article>')
-    return out
-
-
 def rarg_tool_rows() -> list[str]:
     r = rarg_results()["results"][0]
     values = ["BCP", "RARG++"] + [str(r["tool_calls"][t]) for t in ("embed_recall", "bash", "read")]
@@ -171,7 +161,7 @@ def rarg_tool_rows() -> list[str]:
 
 def main() -> None:
     for page, sections in [(PAGE, [("rows", rows())]),
-                           (SYSTEM_PAGE, [("jev-tools", tool_rows()), ("rarg-tools", rarg_tool_rows()), ("piika-models", piika_models())])]:
+                           (SYSTEM_PAGE, [("jev-tools", tool_rows()), ("rarg-tools", rarg_tool_rows())])]:
         text = page.read_text()
         for name, content in sections:
             start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"

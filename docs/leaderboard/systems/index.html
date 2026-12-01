@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CMASS System Info</title>
-<meta name="description" content="System configurations, papers, evaluation notes and tool usage for CMASS leaderboard entries.">
+<meta name="description" content="Methods, models, retrieval tools and run configurations for each CMASS leaderboard entry.">
 <link rel="canonical" href="https://cmass.tech/leaderboard/systems/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CMASS System Info">
-<meta property="og:description" content="Harnesses, retrieval settings, models, evaluation notes and tool usage for CMASS search agents.">
+<meta property="og:description" content="How each CMASS search agent works, with its model, retrieval method, tools and run configuration.">
 <meta property="og:url" content="https://cmass.tech/leaderboard/systems/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=system-pages-1">
+<link rel="stylesheet" href="../../assets/site.css?v=system-entries-2">
 </head>
 <body>
 
@@ -40,54 +40,157 @@
   <div class="wrap">
     <p class="eyebrow">System info <span class="version-pill">CMASS v1.0 &middot; v2026.10.25</span></p>
     <h1>Leaderboard systems</h1>
-    <p class="lead">Configurations, papers, evaluation notes and tool usage.</p>
+    <p class="lead">How each agent searches, reasons and answers, with the configuration used for its CMASS results.</p>
     <p><a href="../">&larr; Back to leaderboard</a></p>
+    <nav class="system-index" aria-label="Systems">
+      <a href="#system-piika-sol">Piika · GPT-6.1 Sol</a>
+      <a href="#system-piika-gemma">Piika · Gemma 4 31B</a>
+      <a href="#system-piika-qwen">Piika · Qwen 3.5 9B</a>
+      <a href="#system-jevgpt-bm25">JevGPT</a>
+      <a href="#system-rargpp">RARG++</a>
+    </nav>
   </div>
 </section>
-<section class="section" id="piika">
+
+<section class="section system-entry" id="piika-sol">
   <div class="wrap">
     <div class="section-head">
-      <p class="kicker">System info</p>
-      <h2>Piika baselines</h2>
+      <p class="kicker">Piika with BM25</p>
+      <h2 id="system-piika-sol" tabindex="-1">GPT-6.1 Sol</h2>
     </div>
     <div class="prose">
-      <p>The baseline systems use the <a href="https://github.com/castorini/piika">Piika harness</a> with BM25 (k<sub>1</sub> = 0.9, b = 0.4) and no reranker. Each model has a matched closed-book evaluation. The open-weight models are served with vLLM.</p>
-      <p><a href="https://arxiv.org/abs/2608.20317">CMASS paper</a> &middot; <a href="https://github.com/castorini/piika">Harness code</a> &middot; <a href="https://github.com/castorini/cmass/blob/main/evaluation/SETTINGS.md">Execution settings</a></p>
+      <p>Piika gives GPT-6.1 Sol a two-tool interface to ClimbMix. The model alternates between forming search queries, inspecting ranked results and reading documents, then combines the evidence into a final answer. High reasoning effort is enabled throughout the research loop.</p>
+      <p><a href="https://arxiv.org/abs/2608.20317">CMASS paper</a> &middot; <a href="https://github.com/castorini/piika">Harness code</a> &middot; <a href="https://developers.openai.com/api/docs/models/gpt-6.1-sol">Model</a></p>
     </div>
-    <div class="system-models">
-      <!-- piika-models:start -->
-      <article class="system-model" id="system-piika-sol" tabindex="-1">
-        <h3><a href="https://developers.openai.com/api/docs/models/gpt-6.1-sol">GPT-6.1 Sol</a></h3>
-        <p>OpenAI &middot; API &middot; high reasoning effort</p>
-      </article>
-      <article class="system-model" id="system-piika-gemma" tabindex="-1">
-        <h3><a href="https://huggingface.co/google/gemma-4-31B-it">Gemma 4 31B</a></h3>
-        <p>Google DeepMind &middot; open weights &middot; IT, thinking enabled</p>
-      </article>
-      <article class="system-model" id="system-piika-qwen" tabindex="-1">
-        <h3><a href="https://huggingface.co/Qwen/Qwen3.5-9B">Qwen 3.5 9B</a></h3>
-        <p>Qwen &middot; open weights &middot; thinking enabled</p>
-      </article>
-          <!-- piika-models:end -->
+    <h3 id="setup-piika-sol">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt>
+      <dd><a href="https://github.com/castorini/piika">Piika</a>, following the Pi-Serini search-agent design.</dd>
+      <dt>Model and reasoning</dt>
+      <dd><code>gpt-6.1-sol</code>, high reasoning effort, hosted Responses API.</dd>
+      <dt>Context and output</dt>
+      <dd>Maximum configured context: 272,000 tokens; configured output cap: 128,000 tokens. Temperature is not explicitly set.</dd>
+      <dt>Run budgets</dt>
+      <dd>Base retrieval runs use a 1,800-second safeguard; revised retrieval runs use 3,600 seconds. Closed-book BCP, TRQA and HotpotQA runs use 900 seconds, and base DSQA generation uses 1,800 seconds. Earlier accepted answers are retained, so the results combine these configurations.</dd>
+      <dt>Retrieval</dt>
+      <dd>BM25 over the ClimbMix <code>climbmix-400b</code> index through the Pyserini REST backend; no reranker. The client configuration specifies k<sub>1</sub> = 0.9 and b = 0.4; effective index settings are controlled by the REST service.</dd>
+      <dt>Tools</dt>
+      <dd><code>search</code> returns at most five hits with previews of up to 500 characters. <code>read_document</code> returns the first 200 lines; this interface has no offset or limit arguments.</dd>
+      <dt>Evaluation scope</dt>
+      <dd>All 423 questions in CMASS <code>v2026.10.25</code>: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. A matched closed-book condition answers the questions without retrieval.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use the unique documents returned by <code>search</code> across the full trajectory. T.C. is the total number of <code>search</code> and <code>read_document</code> calls divided by the number of questions. Accuracy uses the CMASS GPT-6.1 Sol high judge with tools disabled; DSQA reports strict complete-set accuracy and relaxed subset accuracy. Unanswered questions remain in the denominator.</p>
+      <p>Retrieval scores use the frozen <code>v2026.10.25</code> qrels, with unjudged documents treated as non-relevant. Full decoding settings, model revisions and continuation rules are in the <a href="https://github.com/castorini/cmass/blob/main/evaluation/SETTINGS.md">execution settings</a>; prompts are in the <a href="https://github.com/castorini/cmass/blob/main/REPRODUCING.md">reproduction guide</a>.</p>
     </div>
   </div>
 </section>
 
-<section class="section" id="jevgpt">
+<section class="section system-entry" id="piika-gemma">
   <div class="wrap">
     <div class="section-head">
-      <p class="kicker">System details</p>
-      <h2 id="system-jevgpt-bm25" tabindex="-1">JevGPT with BM25</h2>
+      <p class="kicker">Piika with BM25</p>
+      <h2 id="system-piika-gemma" tabindex="-1">Gemma 4 31B</h2>
     </div>
     <div class="prose">
-      <p><a href="https://arxiv.org/abs/2610.18272">JevGPT</a> combines GPT-6.1 Sol high as System Two with Jev-1.13.0 as System One for parallel source inspection and evidence selection. The harness is based on Pi-Serini. This entry uses BM25 (k<sub>1</sub> = 0.9, b = 0.4) and a 1,800-second research budget. Jev is an evidence model, rather than a separate ranking stage applied to the displayed BM25 hits.</p>
-      <p>All 423 answers were independently graded with the same GPT-6.1 Sol high prompts used for the Piika results, with tools disabled. Strict accuracy is 396/423 (93.62%); relaxed accuracy is 398/423 (94.09%). The independent judge accepted one additional DSQA answer relative to the sender’s grades; the original and independent aggregate counts are retained in the provenance.</p>
-      <p>P@all, R@all and H.G. count unique parent documents displayed as ranked hits in <code>search</code> and <code>read_search_results</code>. Internal candidate pools, System One inspections and auto-scan evidence notices are separate views. Notices can occur within a search response; including them changes some retrieval scores. The <a href="https://github.com/castorini/cmass/blob/main/evaluation/jevgpt_results.json">aggregate results</a> include that sensitivity analysis. Unjudged documents count as non-relevant, and no qrels were expanded from these runs.</p>
-      <p class="note">Selected outputs and their hashes were verified. The full history of unselected attempts is unavailable, so selection independent of correctness could not be established. <a href="https://arxiv.org/abs/2610.18272">Paper</a> &middot; <a href="https://github.com/sunyasheng/JevGPT">Harness code</a> &middot; <a href="https://huggingface.co/datasets/yashengsun/JevGPT-runs/tree/cb62978c2053d391df6edc6e45d96dfe8ceaaa2e">Pinned runs</a></p>
+      <p>This entry uses Gemma 4 31B IT as the reasoning and decision-making model in Piika. With thinking enabled, Gemma chooses its own search queries and document reads, follows evidence across results and produces the final answer. Retrieval uses a fixed BM25 backend.</p>
+      <p><a href="https://arxiv.org/abs/2608.20317">CMASS paper</a> &middot; <a href="https://github.com/castorini/piika">Harness code</a> &middot; <a href="https://huggingface.co/google/gemma-4-31B-it">Model</a></p>
+    </div>
+    <h3 id="setup-piika-gemma">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt>
+      <dd><a href="https://github.com/castorini/piika">Piika</a>, following the Pi-Serini search-agent design.</dd>
+      <dt>Model and reasoning</dt>
+      <dd><code>google/gemma-4-31B-it</code>, thinking enabled; Pi reasoning setting <code>medium</code>. Served in BF16 with vLLM 0.30.0 and Transformers 5.19.0.</dd>
+      <dt>Decoding and context</dt>
+      <dd>Temperature 1.0, top-p 0.95 and top-k 64. Maximum configured context: 262,144 tokens; earlier accepted runs include a 65,536-token context. Output caps range from 8,192 tokens to the remaining context capacity.</dd>
+      <dt>Run budgets</dt>
+      <dd>Base generation uses a 1,800-second safeguard. Bounded continuations use 3,600 seconds; native-context continuations allow up to 43,200 seconds. Earlier accepted answers are retained. One DSQA retrieval run exhausts its context without a final answer and counts as incorrect.</dd>
+      <dt>Retrieval</dt>
+      <dd>BM25 over the ClimbMix <code>climbmix-400b</code> index through the Pyserini REST backend; no reranker. The client configuration specifies k<sub>1</sub> = 0.9 and b = 0.4; effective index settings are controlled by the REST service.</dd>
+      <dt>Tools</dt>
+      <dd><code>search</code> returns at most five hits with previews of up to 500 characters. <code>read_document</code> returns the first 200 lines; this interface has no offset or limit arguments.</dd>
+      <dt>Evaluation scope</dt>
+      <dd>All 423 questions in CMASS <code>v2026.10.25</code>: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. A matched closed-book condition answers the questions without retrieval.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use the unique documents returned by <code>search</code> across the full trajectory. T.C. is the total number of <code>search</code> and <code>read_document</code> calls divided by the number of questions. Accuracy uses the CMASS GPT-6.1 Sol high judge with tools disabled; DSQA reports strict complete-set accuracy and relaxed subset accuracy. Unanswered questions remain in the denominator.</p>
+      <p>Retrieval scores use the frozen <code>v2026.10.25</code> qrels, with unjudged documents treated as non-relevant. Full decoding settings, model revisions and continuation rules are in the <a href="https://github.com/castorini/cmass/blob/main/evaluation/SETTINGS.md">execution settings</a>; prompts are in the <a href="https://github.com/castorini/cmass/blob/main/REPRODUCING.md">reproduction guide</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section system-entry" id="piika-qwen">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Piika with BM25</p>
+      <h2 id="system-piika-qwen" tabindex="-1">Qwen 3.5 9B</h2>
+    </div>
+    <div class="prose">
+      <p>This entry places Qwen 3.5 9B in Piika’s search-and-read loop with thinking enabled. Qwen decides which queries to issue, which documents to open and when it has enough evidence to answer. The same model handles query formulation, evidence synthesis and the final response.</p>
+      <p><a href="https://arxiv.org/abs/2608.20317">CMASS paper</a> &middot; <a href="https://github.com/castorini/piika">Harness code</a> &middot; <a href="https://huggingface.co/Qwen/Qwen3.5-9B">Model</a></p>
+    </div>
+    <h3 id="setup-piika-qwen">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt>
+      <dd><a href="https://github.com/castorini/piika">Piika</a>, following the Pi-Serini search-agent design.</dd>
+      <dt>Model and reasoning</dt>
+      <dd><code>Qwen/Qwen3.5-9B</code>, thinking enabled; Pi reasoning setting <code>medium</code>. Served in BF16 with vLLM 0.30.0 and Transformers 5.19.0.</dd>
+      <dt>Decoding and context</dt>
+      <dd>Temperature 1.0, top-p 0.95, top-k 20, presence penalty 1.5, repetition penalty 1.0 and min-p 0.0. Maximum configured context: 262,144 tokens; earlier accepted runs include a 131,072-token context. Output caps range from 8,192 tokens to the remaining context capacity.</dd>
+      <dt>Run budgets</dt>
+      <dd>Base generation uses a 1,800-second safeguard. Bounded continuations use 3,600 seconds; native-context continuations allow up to 43,200 seconds. Earlier accepted answers are retained. In the closed-book condition, 25 BCP runs and one HotpotQA run exhaust their context without a final answer and count as incorrect.</dd>
+      <dt>Retrieval</dt>
+      <dd>BM25 over the ClimbMix <code>climbmix-400b</code> index through the Pyserini REST backend; no reranker. The client configuration specifies k<sub>1</sub> = 0.9 and b = 0.4; effective index settings are controlled by the REST service.</dd>
+      <dt>Tools</dt>
+      <dd><code>search</code> returns at most five hits with previews of up to 500 characters. <code>read_document</code> returns the first 200 lines; this interface has no offset or limit arguments.</dd>
+      <dt>Evaluation scope</dt>
+      <dd>All 423 questions in CMASS <code>v2026.10.25</code>: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. A matched closed-book condition answers the questions without retrieval.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use the unique documents returned by <code>search</code> across the full trajectory. T.C. is the total number of <code>search</code> and <code>read_document</code> calls divided by the number of questions. Accuracy uses the CMASS GPT-6.1 Sol high judge with tools disabled; DSQA reports strict complete-set accuracy and relaxed subset accuracy. Unanswered questions remain in the denominator.</p>
+      <p>Retrieval scores use the frozen <code>v2026.10.25</code> qrels, with unjudged documents treated as non-relevant. Full decoding settings, model revisions and continuation rules are in the <a href="https://github.com/castorini/cmass/blob/main/evaluation/SETTINGS.md">execution settings</a>; prompts are in the <a href="https://github.com/castorini/cmass/blob/main/REPRODUCING.md">reproduction guide</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section system-entry" id="jevgpt">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">JevGPT with BM25</p>
+      <h2 id="system-jevgpt-bm25" tabindex="-1">JevGPT</h2>
+    </div>
+    <div class="prose">
+      <p>JevGPT separates research planning from source inspection. GPT-6.1 Sol acts as System Two: it identifies missing evidence, formulates searches and integrates findings into an answer. Jev-1.13.0 acts as System One: it inspects candidate sources in parallel, locates relevant passages and guides further reading. Selected original passages return to System Two to inform the next research step.</p>
+      <p>The BM25 retriever supplies ranked candidates. System Two can browse additional search results, request focused evidence through <code>jev_find</code>, or read a document directly. Jev also inspects additional candidates in the background and returns evidence notices. Its role is evidence selection and localization; the displayed search ranking remains the BM25 ranking.</p>
+      <p><a href="https://arxiv.org/abs/2610.18272">Paper</a> &middot; <a href="https://github.com/sunyasheng/JevGPT">Harness code</a> &middot; <a href="https://huggingface.co/datasets/yashengsun/JevGPT-runs/tree/cb62978c2053d391df6edc6e45d96dfe8ceaaa2e">Run archive</a></p>
+    </div>
+    <h3 id="setup-jevgpt-bm25">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt>
+      <dd>JevGPT, based on Pi-Serini, with the ClimbMix retrieval adapter.</dd>
+      <dt>Models</dt>
+      <dd>GPT-6.1 Sol with high reasoning effort for System Two; Jev-1.13.0 for System One.</dd>
+      <dt>Retrieval and evidence</dt>
+      <dd>BM25 with k<sub>1</sub> = 0.9 and b = 0.4. Jev selects evidence within candidate sources; there is no separate reranker for the displayed BM25 hits.</dd>
+      <dt>Tools</dt>
+      <dd><code>search</code>, <code>read_search_results</code>, <code>jev_find</code> and <code>read_document</code>.</dd>
+      <dt>Run budget</dt>
+      <dd>1,800 seconds of research per question.</dd>
+      <dt>Evaluation scope</dt>
+      <dd>All 423 questions in CMASS <code>v2026.10.25</code>: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. This entry uses the <code>cmass_bm25</code> runs. A matched closed-book result is unavailable.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use unique documents displayed as ranked hits by <code>search</code> and <code>read_search_results</code>. Internal candidates, System One inspections and background evidence notices are separate from this retrieval view. The <a href="https://github.com/castorini/cmass/blob/main/evaluation/jevgpt_results.json">evaluation data</a> also report scores that include evidence notices. Retrieval scores use the frozen <code>v2026.10.25</code> qrels; unjudged documents count as non-relevant.</p>
+      <p>Accuracy uses the CMASS GPT-6.1 Sol high judge with tools disabled, including strict and relaxed DSQA scoring. Across the 423 questions, strict accuracy is 396/423 (93.62%) and relaxed accuracy is 398/423 (94.09%). The archive contains selected final runs; the preceding attempt history and selection policy are unavailable.</p>
     </div>
     <details class="tool-breakdown" id="jev-tool-usage">
       <summary>JevGPT tool usage</summary>
-      <p>Counts are totals across every question in each dataset. The final column is their sum divided by the question count. JevGPT has four agent tools; these totals are not directly comparable with Piika’s search-plus-read T.C. Internal System One requests are excluded.</p>
+      <p>T.C. counts calls to the four agent tools below, averaged over questions. Internal Jev evidence-processing requests are excluded. A JevGPT tool call can perform several source inspections, so call counts measure interactions with the agent rather than a fixed amount of retrieval or computation.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="JevGPT tool counts">
         <table class="data">
           <thead><tr><th scope="col">Dataset</th><th scope="col">System</th><th scope="col">search</th><th scope="col">read_search_results</th><th scope="col">jev_find</th><th scope="col">read_document</th><th scope="col">All calls / question</th></tr></thead>
@@ -111,23 +214,41 @@
   </div>
 </section>
 
-<section class="section" id="rarg">
+<section class="section system-entry" id="rarg">
   <div class="wrap">
     <div class="section-head">
-      <p class="kicker">System details</p>
+      <p class="kicker">Relevance-guided corpus exploration</p>
       <h2 id="system-rargpp" tabindex="-1">RARG++</h2>
     </div>
     <div class="prose">
-      <p><a href="https://arxiv.org/abs/2607.24223v2">RARG++</a> combines dense candidate retrieval, paragraph previews and relevance-ranked lexical matches. The authors confirm GPT-6.1 Sol with high reasoning effort. The exported log schema and prompt match the public Python implementation that mirrors Pi/DCI-Agent-Lite, with a CMASS-specific document-materialization adapter.</p>
-      <p>This entry covers all 80 released BCP questions, with no missing or unanswered questions. Independent GPT-6.1 Sol high grading with the exact Piika scalar prompt, tools disabled and <code>store=false</code> gives <strong>73/80 (91.25%)</strong>, agreeing with every submitted verdict. TRQA, DSQA, HotpotQA and a matched closed-book evaluation are unavailable.</p>
-      <p>Each <code>embed_recall</code> call supplies a scope of 10,000 candidate documents and ten paragraph previews from the top 20 candidates. The logs also show lexical match reranking, with up to 500 collected matches reduced to 30 displayed hits. The authors report a compressed FAISS index. The matching public preset uses Qwen3-Embedding-4B for retrieval and embedding similarity for reranking; the exact submitted checkpoint, index revision and effective reranker configuration were not supplied.</p>
-      <p>P@all, R@all and H.G. count unique original documents displayed in recall previews and lexical search output, including later reads of saved search output. Scope membership and hidden pre-rerank matches are excluded. Opened documents and final citations were audited separately; every opened document had already appeared in displayed search output. All scope paths were checked against the exported ClimbMix ID mappings. Scores use the same frozen qrels and private inclusion/exclusion hops as the other entries; unjudged documents count as non-relevant and no qrels were expanded.</p>
-      <p>The recorded limit is 101 turns. Wall-clock and token limits were not supplied; eight runs lasted over 1,800 seconds and five over 3,600 seconds. The maximum observed elapsed time was about 174 minutes. These runs therefore do not establish a uniform 1,800-second comparison with JevGPT. Each question has one completed export and zero recorded resumes; earlier attempts and the final-attempt selection policy are unavailable.</p>
-      <p class="note"><a href="https://arxiv.org/abs/2607.24223v2">Paper</a> &middot; <a href="https://github.com/LeqsNaN/RARG">Harness code</a> &middot; <a href="https://github.com/LeqsNaN/RARG/tree/b0a51a16257e96bae48449403056374a292a43c2">Public code inspected</a> &middot; <a href="https://github.com/castorini/cmass/blob/main/evaluation/rarg_results.json">Aggregate results and provenance</a>. The inspected public revision is a source comparison; the exact submitted CMASS adapter revision is unavailable.</p>
+      <p>RARG++ uses retrieval scores to guide an agent’s exploration of a document collection. Dense retrieval establishes a ranked working set, and the agent searches within that set using shell commands and ripgrep. Relevance influences both the order in which documents are searched and which matching passages reach the language model.</p>
+      <p>In the CMASS configuration, <code>embed_recall</code> retrieves 10,000 documents into an ordered scope file and returns ten paragraph previews drawn from the top 20 candidates. These previews provide starting points for targeted searches. The agent then uses <code>bash</code> to search for names, phrases and other patterns within the scope, and <code>read</code> to inspect surrounding document text. It can issue a new recall query when the current scope does not cover the topic it needs.</p>
+      <p>The &ldquo;++&rdquo; extension adds reranking of lexical matches. Instead of exposing only the first matches found, the search layer collects up to 500 matches and selects at most 30 for display, using relevance to the retrieval query and local search intent. This allows a useful passage in a lower-ranked document to appear in the agent’s limited search output. The public RARG++ preset uses Qwen3-Embedding-4B for dense retrieval and embedding similarity for paragraph selection and match reranking.</p>
+      <p><a href="https://arxiv.org/abs/2607.24223v2">Paper</a> &middot; <a href="https://github.com/LeqsNaN/RARG">Harness code</a> &middot; <a href="https://github.com/LeqsNaN/RARG/tree/b0a51a16257e96bae48449403056374a292a43c2">Reference implementation</a></p>
+    </div>
+    <h3 id="setup-rargpp">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt>
+      <dd>RARG’s Python implementation of the Pi/DCI-Agent-Lite agent loop, adapted to materialize ClimbMix documents in a local workspace.</dd>
+      <dt>Model and reasoning</dt>
+      <dd>GPT-6.1 Sol with high reasoning effort.</dd>
+      <dt>Retrieval and reranking</dt>
+      <dd>Dense retrieval through a compressed FAISS index; 10,000 candidates per recall call, ten paragraph previews and up to 30 reranked lexical matches. The CMASS run package does not specify the embedding checkpoint, index revision, effective reranker settings or adapter commit.</dd>
+      <dt>Tools</dt>
+      <dd><code>embed_recall</code> constructs the search scope and previews; <code>bash</code> searches the scoped files; <code>read</code> opens documents or saved command output.</dd>
+      <dt>Run budget</dt>
+      <dd>101 turns. Wall-clock and token limits are unspecified. Eight runs exceed 30 minutes and five exceed one hour; the longest lasts about 174 minutes. These results therefore use a different execution budget from a uniform 1,800-second run.</dd>
+      <dt>Evaluation scope</dt>
+      <dd>All 80 BrowseComp-Plus questions in CMASS <code>v2026.10.25</code>. TRQA, DSQA, HotpotQA and a matched closed-book condition are not evaluated.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use unique original documents appearing in paragraph previews or displayed lexical search results, including search output read from saved files. The 10,000-document scopes are internal candidate sets and do not enter these scores simply by being retrieved. Passage hits map back to their parent ClimbMix documents and are deduplicated across calls. Retrieval scores use the frozen <code>v2026.10.25</code> qrels, with unjudged documents counted as non-relevant.</p>
+      <p>Accuracy is <strong>73/80 (91.25%)</strong> under the CMASS GPT-6.1 Sol high judge, using the published scalar prompt with tools disabled. The run package contains one completed trajectory per question; earlier attempts and the selection policy are unspecified. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rarg_results.json">Evaluation data</a> provide the aggregate scores, candidate-retrieval diagnostics and reproducibility details.</p>
     </div>
     <details class="tool-breakdown" id="rarg-tool-usage">
       <summary>RARG++ tool usage</summary>
-      <p>Counts are totals across all 80 BCP questions. The main table shows their sum divided by 80. These tools have different semantics from Piika’s search/read calls and JevGPT’s tools. The read total includes one read of saved search output; internal retrieval and reranking operations are not additional agent tool calls.</p>
+      <p>T.C. counts calls to <code>embed_recall</code>, <code>bash</code> and <code>read</code>, averaged over the 80 questions. One call can retrieve thousands of candidates or search many files; internal retrieval and reranking operations do not add agent tool calls. The table therefore measures agent interactions, not individual document inspections.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="RARG++ tool counts">
         <table class="data">
           <thead><tr><th scope="col">Dataset</th><th scope="col">System</th><th scope="col">embed_recall</th><th scope="col">bash</th><th scope="col">read</th><th scope="col">Total</th><th scope="col">All calls / question</th></tr></thead>
@@ -137,38 +258,6 @@
         </table>
       </div>
     </details>
-    <details class="tool-breakdown" id="rarg-index-diagnostics">
-      <summary>RARG++ retrieval diagnostics and index availability</summary>
-      <p>The original-question first query is a prompt instruction, not an enforced constraint. In 77/80 runs the first query preserves the original word sequence after ignoring punctuation, case and whitespace; three change the wording. Using the actual first call’s 10,000 candidates gives 17.19% frozen-qrel recall and 61.46% hop coverage. These are internal candidate diagnostics, separate from the displayed-result metrics in the leaderboard.</p>
-      <p>The authors report approximate-versus-exact index overlap of about 81.1% at k=10, 83.1% at k=100, 86.9% at k=1,000 and 89.1% at k=10,000. This calibration used the same 10-million-document sample for both searches and 57 original questions from a previous run. It was not a full-corpus comparison or a test of agent-generated queries. k=50 and a matched-query, matched-corpus BM25 comparison were not measured. These sender-reported numbers have not been independently reproduced and do not measure evidence-retrieval quality.</p>
-      <p>The authors did not retain a separate archive of FP32 or normalized FP16 document embeddings. Original uncompressed vectors would require re-encoding. They offer to release the compressed index, ClimbMix document-ID mapping and usage instructions; an available release has not been established.</p>
-    </details>
-  </div>
-</section>
-
-<section class="section" id="run-settings">
-  <div class="wrap">
-    <div>
-      <div class="section-head">
-        <p class="kicker">Setup</p>
-        <h2>How the runs were made</h2>
-      </div>
-      <dl class="defs">
-        <dt>Agent harness</dt>
-        <dd>The baseline rows use <a href="https://github.com/castorini/piika">Piika</a>, a search-agent framework following the Pi-Serini design. The JevGPT-BM25 entry uses <a href="https://github.com/sunyasheng/JevGPT">JevGPT</a>, also based on Pi-Serini, with Jev-1.13.0 for evidence inspection. RARG++ uses a Python harness mirroring Pi/DCI-Agent-Lite.</dd>
-        <dt>Tools</dt>
-        <dd>Piika exposes <code>search</code> (at most five previews) and <code>read_document</code> (first 200 lines by default). JevGPT adds <code>read_search_results</code> and <code>jev_find</code>. Its internal evidence inspections are not additional displayed search hits. RARG++ exposes <code>embed_recall</code>, <code>bash</code> and <code>read</code>.</dd>
-        <dt>Retriever</dt>
-        <dd>Piika and JevGPT-BM25 use BM25 over ClimbMix (k<sub>1</sub>&nbsp;=&nbsp;0.9, b&nbsp;=&nbsp;0.4). Piika uses the <a href="https://github.com/castorini/pyserini">Pyserini</a> 2.4.0 REST backend; JevGPT uses its ClimbMix adapter. RARG++ uses dense candidate retrieval followed by lexical exploration.</dd>
-        <dt>Budgets</dt>
-        <dd>JevGPT uses 1,800 seconds per question. RARG++ records a 101-turn limit; its wall-clock and token limits are unavailable. Piika baselines retain accepted earlier outputs and documented longer continuations; see the <a href="https://github.com/castorini/cmass/blob/main/evaluation/SETTINGS.md#budgets-continuation-and-termination">execution settings</a>.</dd>
-        <dt>Reranker / evidence model</dt>
-        <dd>Piika uses no reranker. JevGPT uses Jev-1.13.0 for System One evidence inspection and selection; it does not rerank the displayed BM25 hits. RARG++ selects paragraph previews and reranks lexical matches; its effective model configuration is not fully available.</dd>
-        <dt>Version</dt>
-        <dd>CMASS v1.0, released on 25 October 2026 as <code>v2026.10.25</code>. P@all, R@all and H.G. depend on the qrels, so report the version you used.</dd>
-      </dl>
-      <p class="note more">Prompts, settings and scripts: <a href="https://github.com/castorini/cmass/blob/main/REPRODUCING.md">REPRODUCING.md</a> and <a href="https://github.com/castorini/cmass/tree/main/evaluation">evaluation/</a>.</p>
-    </div>
   </div>
 </section>
 
