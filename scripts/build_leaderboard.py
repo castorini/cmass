@@ -21,6 +21,13 @@ MODELS = {
     "gemma": ("Gemma 4 31B", "https://huggingface.co/google/gemma-4-31B-it", "Google DeepMind", "open weights", "IT, thinking enabled"),
     "qwen": ("Qwen 3.5 9B", "https://huggingface.co/Qwen/Qwen3.5-9B", "Qwen", "open weights", "thinking enabled"),
 }
+# Affiliations identify the system or baseline team, not the model provider.
+# Each source links to the paper that lists the team's affiliations.
+TEAMS = {
+    "Piika": ("University of Waterloo", "https://arxiv.org/abs/2608.20317"),
+    "JevGPT": ("KAUST", "https://arxiv.org/abs/2610.18272v2"),
+    "RARG++": ("Tencent · IIE-CAS", "https://arxiv.org/abs/2607.24223v2"),
+}
 COLS = ["acc", "p_all", "r_all", "hg", "tc", "cb"]
 BOLD = {"acc", "p_all", "r_all", "hg", "cb"}
 
@@ -105,7 +112,7 @@ def rows() -> list[str]:
         ranked = sorted(data[key], key=lambda r: -r["acc"])
         best = {c: max(r[c] for r in ranked if r[c] is not None) for c in BOLD}
         out.append(f'          <tbody data-set="{key}">')
-        out.append(f'            <tr class="set-row"><th scope="rowgroup" colspan="8">{label}'
+        out.append(f'            <tr class="set-row"><th scope="rowgroup" colspan="9">{label}'
                    f'<span>{COUNTS[key]} questions &middot; {QREL_COUNTS[key]:,} qrels</span></th></tr>')
         previous, rank = None, 0
         for position, r in enumerate(ranked, 1):
@@ -128,9 +135,13 @@ def rows() -> list[str]:
                 cells.append(f'<td class="{" ".join(cls)}">{value}</td>')
             info_url = "systems/#" + r.get("info_anchor", "system-" + r["system"].lower())
             title = link(info_url, name if r["harness"] == "Piika" else r["system"], new_tab=True)
+            if r["harness"] == "Piika":
+                title += '<sup class="baseline-mark" role="img" aria-label="CMASS-team baseline" title="CMASS-team baseline">†</sup>'
             detail = link(info_url, "System info ↗", new_tab=True)
             model = f'<td class="model">{title}<span class="cell-sub">{detail}</span></td>'
-            out.append(f'            <tr data-system="{r["system"]}"><td class="rank">{rank}</td>{model}{"".join(cells)}</tr>')
+            team, source = TEAMS[r["harness"]]
+            affiliation = f'<td class="affiliation">{link(source, team, new_tab=True)}</td>'
+            out.append(f'            <tr data-system="{r["system"]}"><td class="rank">{rank}</td>{model}{affiliation}{"".join(cells)}</tr>')
         out.append('          </tbody>')
     return out
 
