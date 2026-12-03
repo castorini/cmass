@@ -48,6 +48,12 @@
       <a href="#system-piika-qwen">Piika · Qwen 3.5 9B</a>
       <a href="#system-jevgpt-bm25">JevGPT</a>
       <a href="#system-rargpp">RARG++</a>
+      <!-- rank4gen-nav:start -->
+      <a href="#system-rank4gen-gemma-standard">Gemma 4 31B + Rank4Gen</a>
+      <a href="#system-rank4gen-gemma-index">Gemma 4 31B + Rank4Gen (index)</a>
+      <a href="#system-rank4gen-qwen-standard">Qwen 3.5 9B + Rank4Gen</a>
+      <a href="#system-rank4gen-qwen-index">Qwen 3.5 9B + Rank4Gen (index)</a>
+      <!-- rank4gen-nav:end -->
     </nav>
   </div>
 </section>
@@ -260,6 +266,185 @@
     </details>
   </div>
 </section>
+
+<!-- rank4gen-systems:start -->
+
+<section class="section system-entry" id="rank4gen-gemma-standard">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Piika with BM25 and Rank4Gen</p>
+      <h2 id="system-rank4gen-gemma-standard" tabindex="-1">Gemma 4 31B + Rank4Gen</h2>
+    </div>
+    <div class="prose">
+      <p>Gemma 4 31B IT controls the search-and-read loop in Piika, while Rank4Gen orders the documents returned by each search. BM25 supplies up to 20 candidates; the ranker considers the query and candidate texts, then produces an ordered list of document indices. The search adapter maps those indices to ClimbMix documents, appends unselected candidates in BM25 order and returns the requested number of hits. The generator uses the resulting previews and document reads to decide its next action and compose an answer.</p>
+      <p>Rank4Gen is trained through supervised fine-tuning and preference optimization to select document sets that support downstream answer quality. The standard checkpoint supports both document-index and snapshot output; this entry uses document indices. Both CMASS checkpoint variants use <code>/index</code> output and the generic <code>default</code> generator description.</p>
+      <p><a href="https://arxiv.org/abs/2601.11273v2">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
+    </div>
+    <h3 id="setup-rank4gen-gemma-standard">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt><dd>Piika with a local Rank4Gen search adapter, using the <code>plain_minimal</code> prompt and <code>pyserini-rest-2tool</code> interface. DSQA requests the complete distinct answer set as a JSON string array.</dd>
+      <dt>Generator</dt><dd><code>google/gemma-4-31B-it</code> (revision <code>842da379</code>), thinking enabled with the medium reasoning setting. vLLM serves BF16 weights.</dd>
+      <dt>Decoding and context</dt><dd>Temperature 1.0, top-p 0.95, top-k 64; 262,144-token context and compaction disabled.</dd>
+      <dt>Retriever and reranker</dt><dd>BM25 via the Pyserini REST <code>climbmix-400b</code> index, followed by <code>JohnnyFan/Rank4Gen-DPO-Qwen3-8B</code>. Ranker temperature is 0, thinking is disabled and output is capped at 4,096 tokens. The submitted configuration does not specify effective BM25 parameters, the ranker checkpoint revision or the custom adapter commit.</dd>
+      <dt>Tools and search depth</dt><dd><code>search</code> defaults to five displayed hits and accepts requests for up to 20, with 500-character previews. <code>read_document</code> provides paginated document access. The variable search depth differs from the fixed-five baseline interface.</dd>
+      <dt>Run budgets</dt><dd>Initial runs and retries use an 8,192-token output cap, seed 42 and a 1,800-second timeout. Attempts labeled <code>cap16384</code> use seed 43, a 3,600-second timeout and an output cap of 16,384 tokens or the remaining context, whichever is smaller. The submit-now trigger ratio is 0.7. Of the selected outputs, 8 come from <code>cap16384</code> attempts and 1 from retries.</dd>
+      <dt>Evaluation scope</dt><dd>All 423 questions in CMASS <code>v2026.10.25</code>: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. A matched closed-book result is unavailable.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use the unique original ClimbMix IDs in the exported search responses, deduplicated across calls. Internal BM25 candidates enter these scores only when returned to the agent. Scores use the frozen <code>v2026.10.25</code> qrels and include inclusion and exclusion hops; unjudged documents count as non-relevant.</p>
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The run export includes final answers and chronological search-hit lists, but omits full tool responses, document-read counts and earlier attempts. Retrieval scores therefore depend on the export’s displayed-hit definition; total T.C. is unavailable. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
+    </div>
+    <details class="tool-breakdown" id="rank4gen-gemma-standard-tool-usage">
+      <summary>Gemma 4 31B + Rank4Gen: search usage</summary>
+      <p>Search counts include invalid invocations, which return no documents. Mean search usage is reported separately from total tool calls because document-read counts are unavailable.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Gemma 4 31B + Rank4Gen search counts">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Searches / question</th><th scope="col">Read calls</th><th scope="col">Total calls</th></tr></thead>
+          <tbody>
+            <tr><td>BCP</td><td>80</td><td>1882</td><td>23.52</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>668</td><td>9.82</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>1382</td><td>19.46</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>1625</td><td>7.97</td><td>Unavailable</td><td>Unavailable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section system-entry" id="rank4gen-gemma-index">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Piika with BM25 and Rank4Gen</p>
+      <h2 id="system-rank4gen-gemma-index" tabindex="-1">Gemma 4 31B + Rank4Gen (index)</h2>
+    </div>
+    <div class="prose">
+      <p>Gemma 4 31B IT controls the search-and-read loop in Piika, while Rank4Gen orders the documents returned by each search. BM25 supplies up to 20 candidates; the ranker considers the query and candidate texts, then produces an ordered list of document indices. The search adapter maps those indices to ClimbMix documents, appends unselected candidates in BM25 order and returns the requested number of hits. The generator uses the resulting previews and document reads to decide its next action and compose an answer.</p>
+      <p>Rank4Gen is trained through supervised fine-tuning and preference optimization to select document sets that support downstream answer quality. The index-specialized checkpoint is trained for document-index output. Both CMASS checkpoint variants use <code>/index</code> output and the generic <code>default</code> generator description.</p>
+      <p><a href="https://arxiv.org/abs/2601.11273v2">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B-index">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
+    </div>
+    <h3 id="setup-rank4gen-gemma-index">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt><dd>Piika with a local Rank4Gen search adapter, using the <code>plain_minimal</code> prompt and <code>pyserini-rest-2tool</code> interface. DSQA requests the complete distinct answer set as a JSON string array.</dd>
+      <dt>Generator</dt><dd><code>google/gemma-4-31B-it</code> (revision <code>842da379</code>), thinking enabled with the medium reasoning setting. vLLM serves BF16 weights.</dd>
+      <dt>Decoding and context</dt><dd>Temperature 1.0, top-p 0.95, top-k 64; 262,144-token context and compaction disabled.</dd>
+      <dt>Retriever and reranker</dt><dd>BM25 via the Pyserini REST <code>climbmix-400b</code> index, followed by <code>JohnnyFan/Rank4Gen-DPO-Qwen3-8B-index</code>. Ranker temperature is 0, thinking is disabled and output is capped at 4,096 tokens. The submitted configuration does not specify effective BM25 parameters, the ranker checkpoint revision or the custom adapter commit.</dd>
+      <dt>Tools and search depth</dt><dd><code>search</code> defaults to five displayed hits and accepts requests for up to 20, with 500-character previews. <code>read_document</code> provides paginated document access. The variable search depth differs from the fixed-five baseline interface.</dd>
+      <dt>Run budgets</dt><dd>Initial runs and retries use an 8,192-token output cap, seed 42 and a 1,800-second timeout. Attempts labeled <code>cap16384</code> use seed 43, a 3,600-second timeout and an output cap of 16,384 tokens or the remaining context, whichever is smaller. The submit-now trigger ratio is 0.7. Of the selected outputs, 4 come from <code>cap16384</code> attempts and 2 from retries.</dd>
+      <dt>Evaluation scope</dt><dd>All 423 questions in CMASS <code>v2026.10.25</code>: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. A matched closed-book result is unavailable.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use the unique original ClimbMix IDs in the exported search responses, deduplicated across calls. Internal BM25 candidates enter these scores only when returned to the agent. Scores use the frozen <code>v2026.10.25</code> qrels and include inclusion and exclusion hops; unjudged documents count as non-relevant.</p>
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The run export includes final answers and chronological search-hit lists, but omits full tool responses, document-read counts and earlier attempts. Retrieval scores therefore depend on the export’s displayed-hit definition; total T.C. is unavailable. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
+    </div>
+    <details class="tool-breakdown" id="rank4gen-gemma-index-tool-usage">
+      <summary>Gemma 4 31B + Rank4Gen (index): search usage</summary>
+      <p>Search counts include invalid invocations, which return no documents. Mean search usage is reported separately from total tool calls because document-read counts are unavailable.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Gemma 4 31B + Rank4Gen (index) search counts">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Searches / question</th><th scope="col">Read calls</th><th scope="col">Total calls</th></tr></thead>
+          <tbody>
+            <tr><td>BCP</td><td>80</td><td>1869</td><td>23.36</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>713</td><td>10.49</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>1315</td><td>18.52</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>1648</td><td>8.08</td><td>Unavailable</td><td>Unavailable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section system-entry" id="rank4gen-qwen-standard">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Piika with BM25 and Rank4Gen</p>
+      <h2 id="system-rank4gen-qwen-standard" tabindex="-1">Qwen 3.5 9B + Rank4Gen</h2>
+    </div>
+    <div class="prose">
+      <p>Qwen 3.5 9B controls the search-and-read loop in Piika, while Rank4Gen orders the documents returned by each search. BM25 supplies up to 20 candidates; the ranker considers the query and candidate texts, then produces an ordered list of document indices. The search adapter maps those indices to ClimbMix documents, appends unselected candidates in BM25 order and returns the requested number of hits. The generator uses the resulting previews and document reads to decide its next action and compose an answer.</p>
+      <p>Rank4Gen is trained through supervised fine-tuning and preference optimization to select document sets that support downstream answer quality. The standard checkpoint supports both document-index and snapshot output; this entry uses document indices. Both CMASS checkpoint variants use <code>/index</code> output and the generic <code>default</code> generator description.</p>
+      <p><a href="https://arxiv.org/abs/2601.11273v2">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
+    </div>
+    <h3 id="setup-rank4gen-qwen-standard">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt><dd>Piika with a local Rank4Gen search adapter, using the <code>plain_minimal</code> prompt and <code>pyserini-rest-2tool</code> interface. DSQA requests the complete distinct answer set as a JSON string array.</dd>
+      <dt>Generator</dt><dd><code>Qwen/Qwen3.5-9B</code> (revision <code>c2022362</code>), thinking enabled with the medium reasoning setting. vLLM serves BF16 weights.</dd>
+      <dt>Decoding and context</dt><dd>Temperature 1.0, top-p 0.95, top-k 20, presence penalty 1.5, repetition penalty 1.0 and min-p 0.0; 262,144-token context and compaction disabled.</dd>
+      <dt>Retriever and reranker</dt><dd>BM25 via the Pyserini REST <code>climbmix-400b</code> index, followed by <code>JohnnyFan/Rank4Gen-DPO-Qwen3-8B</code>. Ranker temperature is 0, thinking is disabled and output is capped at 4,096 tokens. The submitted configuration does not specify effective BM25 parameters, the ranker checkpoint revision or the custom adapter commit.</dd>
+      <dt>Tools and search depth</dt><dd><code>search</code> defaults to five displayed hits and accepts requests for up to 20, with 500-character previews. <code>read_document</code> provides paginated document access. The variable search depth differs from the fixed-five baseline interface.</dd>
+      <dt>Run budgets</dt><dd>Initial runs and retries use an 8,192-token output cap, seed 42 and a 1,800-second timeout. Attempts labeled <code>cap16384</code> use seed 43, a 3,600-second timeout and an output cap of 16,384 tokens or the remaining context, whichever is smaller. The submit-now trigger ratio is 0.7. Of the selected outputs, 4 come from <code>cap16384</code> attempts and 0 from retries.</dd>
+      <dt>Evaluation scope</dt><dd>All 423 questions in CMASS <code>v2026.10.25</code>: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. A matched closed-book result is unavailable.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use the unique original ClimbMix IDs in the exported search responses, deduplicated across calls. Internal BM25 candidates enter these scores only when returned to the agent. Scores use the frozen <code>v2026.10.25</code> qrels and include inclusion and exclusion hops; unjudged documents count as non-relevant.</p>
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The run export includes final answers and chronological search-hit lists, but omits full tool responses, document-read counts and earlier attempts. Retrieval scores therefore depend on the export’s displayed-hit definition; total T.C. is unavailable. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
+    </div>
+    <details class="tool-breakdown" id="rank4gen-qwen-standard-tool-usage">
+      <summary>Qwen 3.5 9B + Rank4Gen: search usage</summary>
+      <p>Search counts include invalid invocations, which return no documents. Mean search usage is reported separately from total tool calls because document-read counts are unavailable.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen 3.5 9B + Rank4Gen search counts">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Searches / question</th><th scope="col">Read calls</th><th scope="col">Total calls</th></tr></thead>
+          <tbody>
+            <tr><td>BCP</td><td>80</td><td>3320</td><td>41.50</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>740</td><td>10.88</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>1542</td><td>21.72</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>2026</td><td>9.93</td><td>Unavailable</td><td>Unavailable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section system-entry" id="rank4gen-qwen-index">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Piika with BM25 and Rank4Gen</p>
+      <h2 id="system-rank4gen-qwen-index" tabindex="-1">Qwen 3.5 9B + Rank4Gen (index)</h2>
+    </div>
+    <div class="prose">
+      <p>Qwen 3.5 9B controls the search-and-read loop in Piika, while Rank4Gen orders the documents returned by each search. BM25 supplies up to 20 candidates; the ranker considers the query and candidate texts, then produces an ordered list of document indices. The search adapter maps those indices to ClimbMix documents, appends unselected candidates in BM25 order and returns the requested number of hits. The generator uses the resulting previews and document reads to decide its next action and compose an answer.</p>
+      <p>Rank4Gen is trained through supervised fine-tuning and preference optimization to select document sets that support downstream answer quality. The index-specialized checkpoint is trained for document-index output. Both CMASS checkpoint variants use <code>/index</code> output and the generic <code>default</code> generator description.</p>
+      <p><a href="https://arxiv.org/abs/2601.11273v2">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B-index">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
+    </div>
+    <h3 id="setup-rank4gen-qwen-index">Run configuration</h3>
+    <dl class="defs">
+      <dt>Harness</dt><dd>Piika with a local Rank4Gen search adapter, using the <code>plain_minimal</code> prompt and <code>pyserini-rest-2tool</code> interface. DSQA requests the complete distinct answer set as a JSON string array.</dd>
+      <dt>Generator</dt><dd><code>Qwen/Qwen3.5-9B</code> (revision <code>c2022362</code>), thinking enabled with the medium reasoning setting. vLLM serves BF16 weights.</dd>
+      <dt>Decoding and context</dt><dd>Temperature 1.0, top-p 0.95, top-k 20, presence penalty 1.5, repetition penalty 1.0 and min-p 0.0; 262,144-token context and compaction disabled.</dd>
+      <dt>Retriever and reranker</dt><dd>BM25 via the Pyserini REST <code>climbmix-400b</code> index, followed by <code>JohnnyFan/Rank4Gen-DPO-Qwen3-8B-index</code>. Ranker temperature is 0, thinking is disabled and output is capped at 4,096 tokens. The submitted configuration does not specify effective BM25 parameters, the ranker checkpoint revision or the custom adapter commit.</dd>
+      <dt>Tools and search depth</dt><dd><code>search</code> defaults to five displayed hits and accepts requests for up to 20, with 500-character previews. <code>read_document</code> provides paginated document access. The variable search depth differs from the fixed-five baseline interface.</dd>
+      <dt>Run budgets</dt><dd>Initial runs and retries use an 8,192-token output cap, seed 42 and a 1,800-second timeout. Attempts labeled <code>cap16384</code> use seed 43, a 3,600-second timeout and an output cap of 16,384 tokens or the remaining context, whichever is smaller. The submit-now trigger ratio is 0.7. Of the selected outputs, 4 come from <code>cap16384</code> attempts and 3 from retries.</dd>
+      <dt>Evaluation scope</dt><dd>All 423 questions in CMASS <code>v2026.10.25</code>: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. A matched closed-book result is unavailable.</dd>
+    </dl>
+    <h3>Reading the results</h3>
+    <div class="prose">
+      <p>P@all, R@all and H.G. use the unique original ClimbMix IDs in the exported search responses, deduplicated across calls. Internal BM25 candidates enter these scores only when returned to the agent. Scores use the frozen <code>v2026.10.25</code> qrels and include inclusion and exclusion hops; unjudged documents count as non-relevant.</p>
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The run export includes final answers and chronological search-hit lists, but omits full tool responses, document-read counts and earlier attempts. Retrieval scores therefore depend on the export’s displayed-hit definition; total T.C. is unavailable. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
+    </div>
+    <details class="tool-breakdown" id="rank4gen-qwen-index-tool-usage">
+      <summary>Qwen 3.5 9B + Rank4Gen (index): search usage</summary>
+      <p>Search counts include invalid invocations, which return no documents. Mean search usage is reported separately from total tool calls because document-read counts are unavailable.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen 3.5 9B + Rank4Gen (index) search counts">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Searches / question</th><th scope="col">Read calls</th><th scope="col">Total calls</th></tr></thead>
+          <tbody>
+            <tr><td>BCP</td><td>80</td><td>3279</td><td>40.99</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>913</td><td>13.43</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>1852</td><td>26.08</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>2121</td><td>10.40</td><td>Unavailable</td><td>Unavailable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+<!-- rank4gen-systems:end -->
 
 </main>
 

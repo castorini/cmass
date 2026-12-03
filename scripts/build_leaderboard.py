@@ -27,6 +27,7 @@ TEAMS = {
     "Piika": ("University of Waterloo", "https://arxiv.org/abs/2608.20317"),
     "JevGPT": ("KAUST", "https://arxiv.org/abs/2610.18272v2"),
     "RARG++": ("Tencent · IIE-CAS", "https://arxiv.org/abs/2607.24223v2"),
+    "Rank4Gen": ("ECUST · Tencent · UCAS · ISCAS", "https://arxiv.org/abs/2601.11273v2"),
 }
 COLS = ["acc", "p_all", "r_all", "hg", "tc", "cb"]
 BOLD = {"acc", "p_all", "r_all", "hg", "cb"}
@@ -44,6 +45,10 @@ def rarg_results() -> dict:
     return json.loads((ROOT / "evaluation/rarg_results.json").read_text())
 
 
+def rank4gen_results() -> dict:
+    return json.loads((ROOT / "evaluation/rank4gen_results.json").read_text())
+
+
 def table() -> dict:
     results = json.loads((ROOT / "evaluation/results.json").read_text())
     hops = json.loads((ROOT / "evaluation/hop_groundedness_results.json").read_text())["results"]
@@ -54,7 +59,7 @@ def table() -> dict:
         ds, model = r["dataset"], r["model"]
         a, cb = accuracy[ds, model, "piika"], accuracy[ds, model, "closedbook"]
         data.setdefault(ds, []).append(dict(
-            system="piika-" + model, model=model, harness="Piika",
+            system="piika-" + model, model=model, harness="Piika", baseline=True,
             harness_url="https://github.com/castorini/piika", retriever="BM25",
             retriever_note="k₁ = 0.9, b = 0.4", evidence="None", evidence_note="",
             acc=a.get("accuracy_percent", a.get("strict_accuracy_percent")),
@@ -98,6 +103,34 @@ def table() -> dict:
         tool_anchor="rarg-tool-usage", acc=r["independent_accuracy_percent"], relaxed=None,
         cb=None, tc=r["mean_tool_calls"], p_all=r["precision_at_all_percent"],
         r_all=r["recall_at_all_percent"], hg=r["hop_groundedness_percent"]))
+    rank4 = rank4gen_results()
+    if rank4["dataset_release"] != results["qrels_release"] or rank4["versions"]["dataset-source"] != results["dataset_revision"]:
+        raise ValueError("Leaderboard systems must use the same pinned qrels")
+    if rank4["status"] != "leaderboard_accuracy_verified" or rank4["accuracy_judge"]["status"] != "complete":
+        raise ValueError("Independent Rank4Gen accuracy is required for ranking")
+    expected_variants = {"gemma-standard", "gemma-index", "qwen-standard", "qwen-index"}
+    if set(rank4["systems"]) != expected_variants:
+        raise ValueError("Expected the four submitted Rank4Gen variants")
+    seen = set()
+    for r in rank4["results"]:
+        ds, variant = r["dataset"], r["model"]
+        if (ds, variant) in seen or r["questions"] != COUNTS[ds] or r["graded"] != COUNTS[ds]:
+            raise ValueError("Duplicate, incomplete or ungraded Rank4Gen cohort")
+        if r["independent_accuracy_percent"] is None:
+            raise ValueError("Independent Rank4Gen accuracy is required for ranking")
+        seen.add((ds, variant))
+        setup = rank4["systems"][variant]
+        data[ds].append(dict(
+            system="rank4gen-" + variant, display_name=setup["display_name"],
+            model=setup["generator"], harness="Piika", team="Rank4Gen",
+            info_anchor="system-rank4gen-" + variant,
+            acc=r["independent_accuracy_percent"],
+            relaxed=r["independent_relaxed_accuracy_percent"] if ds == "dsqa" else None,
+            cb=None, tc=r["mean_tool_calls"], p_all=r["precision_at_all_percent"],
+            r_all=r["recall_at_all_percent"], hg=r["hop_coverage_percent"],
+            unavailable_notes={"tc": "Document-read counts are unavailable; total tool calls cannot be computed."}))
+    if seen != {(ds, variant) for ds, _ in SETS for variant in expected_variants}:
+        raise ValueError("Expected all four datasets for every Rank4Gen variant")
     return data
 
 
@@ -124,7 +157,8 @@ def rows() -> list[str]:
             for c in COLS:
                 cls = ["num"] + (["key"] if c == "acc" else []) + (["best"] if c in BOLD and r[c] == best[c] else [])
                 if r[c] is None:
-                    value = '<span aria-label="Unavailable" title="Not evaluated for this system">—</span>'
+                    reason = html.escape(r.get("unavailable_notes", {}).get(c, "Not evaluated for this system"), quote=True)
+                    value = f'<span aria-label="Unavailable" title="{reason}">—</span>'
                 else:
                     value = str(one_decimal(r[c]))
                 tool_anchor = r.get("tool_anchor", "jev-tool-usage" if r["harness"] == "JevGPT" else None)
@@ -134,12 +168,12 @@ def rows() -> list[str]:
                     value += f'<span class="cell-sub relaxed">{one_decimal(r["relaxed"])} relaxed</span>'
                 cells.append(f'<td class="{" ".join(cls)}">{value}</td>')
             info_url = "systems/#" + r.get("info_anchor", "system-" + r["system"].lower())
-            title = link(info_url, name if r["harness"] == "Piika" else r["system"], new_tab=True)
-            if r["harness"] == "Piika":
+            title = link(info_url, r.get("display_name", name if r["harness"] == "Piika" else r["system"]), new_tab=True)
+            if r.get("baseline", False):
                 title += '<sup class="baseline-mark" role="img" aria-label="CMASS-team baseline" title="CMASS-team baseline">†</sup>'
             detail = link(info_url, "System info ↗", new_tab=True)
             model = f'<td class="model">{title}<span class="cell-sub">{detail}</span></td>'
-            team, source = TEAMS[r["harness"]]
+            team, source = TEAMS[r.get("team", r["harness"])]
             affiliation = f'<td class="affiliation">{link(source, team, new_tab=True)}</td>'
             out.append(f'            <tr data-system="{r["system"]}"><td class="rank">{rank}</td>{model}{affiliation}{"".join(cells)}</tr>')
         out.append('          </tbody>')
