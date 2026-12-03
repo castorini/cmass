@@ -60,6 +60,7 @@ def table() -> dict:
         a, cb = accuracy[ds, model, "piika"], accuracy[ds, model, "closedbook"]
         data.setdefault(ds, []).append(dict(
             system="piika-" + model, model=model, harness="Piika", baseline=True,
+            reasoning="high" if model == "sol" else "medium",
             harness_url="https://github.com/castorini/piika", retriever="BM25",
             retriever_note="k₁ = 0.9, b = 0.4", evidence="None", evidence_note="",
             acc=a.get("accuracy_percent", a.get("strict_accuracy_percent")),
@@ -81,6 +82,7 @@ def table() -> dict:
             raise ValueError("Independent accuracy is required for ranking")
         data[ds].append(dict(
             system=system, model="sol", harness="JevGPT", harness_url=jev["code_url"],
+            reasoning="high", harness_label=system,
             retriever=setup["retriever"], retriever_note=setup["retriever_note"],
             evidence=setup["evidence_model"], evidence_note="System One evidence", paper=jev["paper_url"],
             acc=r["independent_accuracy_percent"], relaxed=r["independent_relaxed_accuracy_percent"] if ds == "dsqa" else None,
@@ -100,6 +102,7 @@ def table() -> dict:
         raise ValueError("Independent accuracy is required for ranking")
     data["bcp"].append(dict(
         system="RARG++", model="sol", harness="RARG++", info_anchor="system-rargpp",
+        reasoning="high",
         tool_anchor="rarg-tool-usage", acc=r["independent_accuracy_percent"], relaxed=None,
         cb=None, tc=r["mean_tool_calls"], p_all=r["precision_at_all_percent"],
         r_all=r["recall_at_all_percent"], hg=r["hop_groundedness_percent"]))
@@ -121,8 +124,9 @@ def table() -> dict:
         seen.add((ds, variant))
         setup = rank4["systems"][variant]
         data[ds].append(dict(
-            system="rank4gen-" + variant, display_name=setup["display_name"],
+            system="rank4gen-" + variant, reasoning="medium",
             model=setup["generator"], harness="Piika", team="Rank4Gen",
+            harness_label="Piika + Rank4Gen" + (" (index)" if variant.endswith("-index") else ""),
             info_anchor="system-rank4gen-" + variant,
             acc=r["independent_accuracy_percent"],
             relaxed=r["independent_relaxed_accuracy_percent"] if ds == "dsqa" else None,
@@ -168,7 +172,8 @@ def rows() -> list[str]:
                     value += f'<span class="cell-sub relaxed">{one_decimal(r["relaxed"])} relaxed</span>'
                 cells.append(f'<td class="{" ".join(cls)}">{value}</td>')
             info_url = "systems/#" + r.get("info_anchor", "system-" + r["system"].lower())
-            title = link(info_url, r.get("display_name", name if r["harness"] == "Piika" else r["system"]), new_tab=True)
+            label = f'{name} ({r["reasoning"]}) · {r.get("harness_label", r["harness"])}'
+            title = link(info_url, label, new_tab=True)
             if r.get("baseline", False):
                 title += '<sup class="baseline-mark" role="img" aria-label="CMASS-team baseline" title="CMASS-team baseline">†</sup>'
             detail = link(info_url, "System info ↗", new_tab=True)
