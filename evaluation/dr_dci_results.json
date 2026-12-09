@@ -1,0 +1,549 @@
+{
+  "status": "leaderboard_accuracy_verified",
+  "family": "DR-DCI",
+  "paper_url": "https://arxiv.org/abs/2606.14885",
+  "code_url": "https://github.com/EigenTom/DR-DCI",
+  "run_url": "https://huggingface.co/datasets/eigentom/dr-dci_cmass_eval_results/tree/ef64044e0da1197a02b529a96402c250fc6248c8",
+  "dataset_release": "v2026.10.25",
+  "versions": {
+    "dataset-source": "b45390693461d948d47fdd835f27b46026b5e2a2",
+    "cmass-code": "5461df131d6cbe7c84e4d4fd18849da01310f1bd",
+    "run-repository": "ef64044e0da1197a02b529a96402c250fc6248c8",
+    "dr-dci-reference-code": "0d0410f3c2b98fb33145adc250a09fded028cd3c",
+    "submitted-adapter": null
+  },
+  "affiliation": "UofT · Texas A&M · Waterloo · UCSD · Verdent · NetMind",
+  "affiliation_full": "University of Toronto; Texas A&M University; University of Waterloo; UC San Diego; Verdent AI; Netmind AI",
+  "affiliation_source": "https://github.com/EigenTom/DR-DCI/blob/0d0410f3c2b98fb33145adc250a09fded028cd3c/README.md",
+  "systems": {
+    "deepseek-v4-flash-meituan": {
+      "generator_display": "DeepSeek-V4-Flash",
+      "generator_model_id": "deepseek-v4-flash-meituan",
+      "harness": "DR-DCI with Claude Code",
+      "claude_code_version": "2.1.232",
+      "reasoning": "high",
+      "reasoning_scope": "Recorded Claude Code effort; backend-specific reasoning parameters are not exported",
+      "tools": [
+        "Bash",
+        "Read"
+      ],
+      "episode_budget_seconds": 1800,
+      "initial_pull_top_k": 600,
+      "observed_pull_top_k": [
+        300,
+        400,
+        500,
+        600
+      ],
+      "pull_preview_limit": 20,
+      "materialization": "Full ClimbMix documents in a persistent per-episode workspace",
+      "retriever_implementation": null,
+      "retriever_parameters": null,
+      "submitted_adapter_commit": null,
+      "generator_checkpoint_revision": null,
+      "sampling_parameters": null,
+      "selected_attempts": {
+        "primary": 181,
+        "retry_429": 242
+      },
+      "retry_details": "242 selected retries replace HTTP 429-affected attempts",
+      "info_anchor": "system-dr-dci-deepseek",
+      "tool_anchor": "dr-dci-deepseek-tool-usage"
+    },
+    "glm-5.3-flash": {
+      "generator_display": "GLM-5.3-Flash",
+      "generator_model_id": "glm-5.3-flash",
+      "harness": "DR-DCI with Claude Code",
+      "claude_code_version": "2.1.232",
+      "reasoning": "high",
+      "reasoning_scope": "Recorded Claude Code effort; backend-specific reasoning parameters are not exported",
+      "tools": [
+        "Bash",
+        "Read"
+      ],
+      "episode_budget_seconds": 1800,
+      "initial_pull_top_k": 600,
+      "observed_pull_top_k": [
+        300,
+        400,
+        500,
+        600
+      ],
+      "pull_preview_limit": 20,
+      "materialization": "Full ClimbMix documents in a persistent per-episode workspace",
+      "retriever_implementation": null,
+      "retriever_parameters": null,
+      "submitted_adapter_commit": null,
+      "generator_checkpoint_revision": null,
+      "sampling_parameters": null,
+      "selected_attempts": {
+        "primary": 416,
+        "tool_rerun": 7
+      },
+      "retry_details": "Seven BCP reruns with a 600-second tool timeout",
+      "info_anchor": "system-dr-dci-glm",
+      "tool_anchor": "dr-dci-glm-tool-usage"
+    }
+  },
+  "results": [
+    {
+      "model": "deepseek-v4-flash-meituan",
+      "dataset": "bcp",
+      "questions": 80,
+      "independent_correct": 65,
+      "independent_relaxed_correct": 65,
+      "independent_accuracy_percent": 81.25,
+      "independent_relaxed_accuracy_percent": 81.25,
+      "graded_by_api": 69,
+      "terminal_unanswered": 11,
+      "pending_or_unavailable": 0,
+      "strict_disagreements": 1,
+      "relaxed_disagreements": 1,
+      "sender_correct_independent_incorrect": 0,
+      "sender_incorrect_independent_correct": 1,
+      "sender_correct": 64,
+      "sender_relaxed_correct": 64,
+      "sender_accuracy_percent": 80.0,
+      "sender_relaxed_accuracy_percent": null,
+      "precision_at_all_percent": 4.388146843221181,
+      "recall_at_all_percent": 37.59514685054003,
+      "hop_groundedness_percent": 76.77140567765568,
+      "retrieval_status": "available_for_exported_workspace_inventory",
+      "retrieved_set": "exported_workspace_inventory",
+      "workspace_count_discrepancies": 0,
+      "mean_tool_calls": 43.675,
+      "tool_calls": {
+        "Bash": 3440,
+        "Read": 54
+      },
+      "total_tool_calls": 3494,
+      "tool_error_results": 25,
+      "calls_without_recorded_result": 0,
+      "bash_calls_containing_pull": 241,
+      "sender_mean_tool_calls": 21.175,
+      "closed_book_accuracy_percent": null,
+      "stage_diagnostics": {
+        "exported_workspace": {
+          "precision_percent": 4.388146843221181,
+          "recall_percent": 37.59514685054003,
+          "hop_coverage_percent": 76.77140567765568,
+          "scope": "Exported materialized-document inventory; not the agent-visible search-returned set, and incomplete for some episodes"
+        },
+        "displayed_pull_previews": {
+          "precision_percent": 21.795513101073762,
+          "recall_percent": 9.47036174072607,
+          "hop_coverage_percent": 49.5591040903541,
+          "scope": "Only mapped document IDs in ranked pull previews actually displayed in tool or background-completion messages; excludes subsequent local searches and document reads"
+        }
+      }
+    },
+    {
+      "model": "deepseek-v4-flash-meituan",
+      "dataset": "trqa",
+      "questions": 68,
+      "independent_correct": 64,
+      "independent_relaxed_correct": 64,
+      "independent_accuracy_percent": 94.11764705882354,
+      "independent_relaxed_accuracy_percent": 94.11764705882354,
+      "graded_by_api": 67,
+      "terminal_unanswered": 1,
+      "pending_or_unavailable": 0,
+      "strict_disagreements": 0,
+      "relaxed_disagreements": 0,
+      "sender_correct_independent_incorrect": 0,
+      "sender_incorrect_independent_correct": 0,
+      "sender_correct": 64,
+      "sender_relaxed_correct": 64,
+      "sender_accuracy_percent": 94.11764705882354,
+      "sender_relaxed_accuracy_percent": null,
+      "precision_at_all_percent": 7.708237618218368,
+      "recall_at_all_percent": 56.138142785527975,
+      "hop_groundedness_percent": 94.36343086438997,
+      "retrieval_status": "available_for_exported_workspace_inventory",
+      "retrieved_set": "exported_workspace_inventory",
+      "workspace_count_discrepancies": 1,
+      "mean_tool_calls": 24.176470588235293,
+      "tool_calls": {
+        "Bash": 1609,
+        "Read": 35
+      },
+      "total_tool_calls": 1644,
+      "tool_error_results": 10,
+      "calls_without_recorded_result": 0,
+      "bash_calls_containing_pull": 122,
+      "sender_mean_tool_calls": 14.264705882352942,
+      "closed_book_accuracy_percent": null,
+      "stage_diagnostics": {
+        "exported_workspace": {
+          "precision_percent": 7.708237618218368,
+          "recall_percent": 56.138142785527975,
+          "hop_coverage_percent": 94.36343086438997,
+          "scope": "Exported materialized-document inventory; not the agent-visible search-returned set, and incomplete for some episodes"
+        },
+        "displayed_pull_previews": {
+          "precision_percent": 43.68049719887955,
+          "recall_percent": 12.783573807728382,
+          "hop_coverage_percent": 73.0406448481896,
+          "scope": "Only mapped document IDs in ranked pull previews actually displayed in tool or background-completion messages; excludes subsequent local searches and document reads"
+        }
+      }
+    },
+    {
+      "model": "deepseek-v4-flash-meituan",
+      "dataset": "dsqa",
+      "questions": 71,
+      "independent_correct": 62,
+      "independent_relaxed_correct": 64,
+      "independent_accuracy_percent": 87.32394366197182,
+      "independent_relaxed_accuracy_percent": 90.14084507042253,
+      "graded_by_api": 70,
+      "terminal_unanswered": 1,
+      "pending_or_unavailable": 0,
+      "strict_disagreements": 1,
+      "relaxed_disagreements": 1,
+      "sender_correct_independent_incorrect": 1,
+      "sender_incorrect_independent_correct": 0,
+      "sender_correct": 63,
+      "sender_relaxed_correct": 65,
+      "sender_accuracy_percent": 88.73239436619718,
+      "sender_relaxed_accuracy_percent": 91.54929577464789,
+      "precision_at_all_percent": 5.281357892857697,
+      "recall_at_all_percent": 38.82221262717919,
+      "hop_groundedness_percent": 86.26365528128268,
+      "retrieval_status": "available_for_exported_workspace_inventory",
+      "retrieved_set": "exported_workspace_inventory",
+      "workspace_count_discrepancies": 3,
+      "mean_tool_calls": 36.15492957746479,
+      "tool_calls": {
+        "Bash": 2534,
+        "Read": 33
+      },
+      "total_tool_calls": 2567,
+      "tool_error_results": 20,
+      "calls_without_recorded_result": 0,
+      "bash_calls_containing_pull": 156,
+      "sender_mean_tool_calls": 13.028169014084508,
+      "closed_book_accuracy_percent": null,
+      "stage_diagnostics": {
+        "exported_workspace": {
+          "precision_percent": 5.281357892857697,
+          "recall_percent": 38.82221262717919,
+          "hop_coverage_percent": 86.26365528128268,
+          "scope": "Exported materialized-document inventory; not the agent-visible search-returned set, and incomplete for some episodes"
+        },
+        "displayed_pull_previews": {
+          "precision_percent": 20.22329782893163,
+          "recall_percent": 5.752295274537735,
+          "hop_coverage_percent": 39.8425238078249,
+          "scope": "Only mapped document IDs in ranked pull previews actually displayed in tool or background-completion messages; excludes subsequent local searches and document reads"
+        }
+      }
+    },
+    {
+      "model": "deepseek-v4-flash-meituan",
+      "dataset": "hotpotqa",
+      "questions": 204,
+      "independent_correct": 188,
+      "independent_relaxed_correct": 188,
+      "independent_accuracy_percent": 92.15686274509804,
+      "independent_relaxed_accuracy_percent": 92.15686274509804,
+      "graded_by_api": 204,
+      "terminal_unanswered": 0,
+      "pending_or_unavailable": 0,
+      "strict_disagreements": 2,
+      "relaxed_disagreements": 2,
+      "sender_correct_independent_incorrect": 0,
+      "sender_incorrect_independent_correct": 2,
+      "sender_correct": 186,
+      "sender_relaxed_correct": 186,
+      "sender_accuracy_percent": 91.17647058823529,
+      "sender_relaxed_accuracy_percent": null,
+      "precision_at_all_percent": 3.79151072087076,
+      "recall_at_all_percent": 52.185316384689436,
+      "hop_groundedness_percent": 91.93753006253006,
+      "retrieval_status": "available_for_exported_workspace_inventory",
+      "retrieved_set": "exported_workspace_inventory",
+      "workspace_count_discrepancies": 1,
+      "mean_tool_calls": 11.28921568627451,
+      "tool_calls": {
+        "Bash": 2257,
+        "Read": 46
+      },
+      "total_tool_calls": 2303,
+      "tool_error_results": 22,
+      "calls_without_recorded_result": 0,
+      "bash_calls_containing_pull": 286,
+      "sender_mean_tool_calls": 9.230392156862745,
+      "closed_book_accuracy_percent": null,
+      "stage_diagnostics": {
+        "exported_workspace": {
+          "precision_percent": 3.79151072087076,
+          "recall_percent": 52.185316384689436,
+          "hop_coverage_percent": 91.93753006253006,
+          "scope": "Exported materialized-document inventory; not the agent-visible search-returned set, and incomplete for some episodes"
+        },
+        "displayed_pull_previews": {
+          "precision_percent": 33.21248638344227,
+          "recall_percent": 19.948985461202433,
+          "hop_coverage_percent": 64.61149485046548,
+          "scope": "Only mapped document IDs in ranked pull previews actually displayed in tool or background-completion messages; excludes subsequent local searches and document reads"
+        }
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "dataset": "bcp",
+      "questions": 80,
+      "independent_correct": 50,
+      "independent_relaxed_correct": 50,
+      "independent_accuracy_percent": 62.5,
+      "independent_relaxed_accuracy_percent": 62.5,
+      "graded_by_api": 56,
+      "terminal_unanswered": 24,
+      "pending_or_unavailable": 0,
+      "strict_disagreements": 0,
+      "relaxed_disagreements": 0,
+      "sender_correct_independent_incorrect": 0,
+      "sender_incorrect_independent_correct": 0,
+      "sender_correct": 50,
+      "sender_relaxed_correct": 50,
+      "sender_accuracy_percent": 62.5,
+      "sender_relaxed_accuracy_percent": null,
+      "precision_at_all_percent": 4.293568232645506,
+      "recall_at_all_percent": 31.866218618604982,
+      "hop_groundedness_percent": 65.93770985958488,
+      "retrieval_status": "available_for_exported_workspace_inventory",
+      "retrieved_set": "exported_workspace_inventory",
+      "workspace_count_discrepancies": 14,
+      "mean_tool_calls": 40.175,
+      "tool_calls": {
+        "Bash": 3150,
+        "Read": 64
+      },
+      "total_tool_calls": 3214,
+      "tool_error_results": 49,
+      "calls_without_recorded_result": 4,
+      "bash_calls_containing_pull": 227,
+      "sender_mean_tool_calls": 30.4125,
+      "closed_book_accuracy_percent": null,
+      "stage_diagnostics": {
+        "exported_workspace": {
+          "precision_percent": 4.293568232645506,
+          "recall_percent": 31.866218618604982,
+          "hop_coverage_percent": 65.93770985958488,
+          "scope": "Exported materialized-document inventory; not the agent-visible search-returned set, and incomplete for some episodes"
+        },
+        "displayed_pull_previews": {
+          "precision_percent": 15.184987175764615,
+          "recall_percent": 6.005824412770119,
+          "hop_coverage_percent": 31.72941468253968,
+          "scope": "Only mapped document IDs in ranked pull previews actually displayed in tool or background-completion messages; excludes subsequent local searches and document reads"
+        }
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "dataset": "trqa",
+      "questions": 68,
+      "independent_correct": 59,
+      "independent_relaxed_correct": 59,
+      "independent_accuracy_percent": 86.76470588235294,
+      "independent_relaxed_accuracy_percent": 86.76470588235294,
+      "graded_by_api": 67,
+      "terminal_unanswered": 1,
+      "pending_or_unavailable": 0,
+      "strict_disagreements": 0,
+      "relaxed_disagreements": 0,
+      "sender_correct_independent_incorrect": 0,
+      "sender_incorrect_independent_correct": 0,
+      "sender_correct": 59,
+      "sender_relaxed_correct": 59,
+      "sender_accuracy_percent": 86.76470588235294,
+      "sender_relaxed_accuracy_percent": null,
+      "precision_at_all_percent": 7.875982840384574,
+      "recall_at_all_percent": 54.73536631411612,
+      "hop_groundedness_percent": 91.6309023634791,
+      "retrieval_status": "available_for_exported_workspace_inventory",
+      "retrieved_set": "exported_workspace_inventory",
+      "workspace_count_discrepancies": 1,
+      "mean_tool_calls": 20.514705882352942,
+      "tool_calls": {
+        "Bash": 1361,
+        "Read": 34
+      },
+      "total_tool_calls": 1395,
+      "tool_error_results": 13,
+      "calls_without_recorded_result": 0,
+      "bash_calls_containing_pull": 99,
+      "sender_mean_tool_calls": 16.544117647058822,
+      "closed_book_accuracy_percent": null,
+      "stage_diagnostics": {
+        "exported_workspace": {
+          "precision_percent": 7.875982840384574,
+          "recall_percent": 54.73536631411612,
+          "hop_coverage_percent": 91.6309023634791,
+          "scope": "Exported materialized-document inventory; not the agent-visible search-returned set, and incomplete for some episodes"
+        },
+        "displayed_pull_previews": {
+          "precision_percent": 36.911870808929635,
+          "recall_percent": 9.985279481721333,
+          "hop_coverage_percent": 51.667087760917696,
+          "scope": "Only mapped document IDs in ranked pull previews actually displayed in tool or background-completion messages; excludes subsequent local searches and document reads"
+        }
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "dataset": "dsqa",
+      "questions": 71,
+      "independent_correct": 49,
+      "independent_relaxed_correct": 54,
+      "independent_accuracy_percent": 69.01408450704226,
+      "independent_relaxed_accuracy_percent": 76.05633802816901,
+      "graded_by_api": 63,
+      "terminal_unanswered": 8,
+      "pending_or_unavailable": 0,
+      "strict_disagreements": 1,
+      "relaxed_disagreements": 1,
+      "sender_correct_independent_incorrect": 1,
+      "sender_incorrect_independent_correct": 0,
+      "sender_correct": 50,
+      "sender_relaxed_correct": 55,
+      "sender_accuracy_percent": 70.4225352112676,
+      "sender_relaxed_accuracy_percent": 77.46478873239437,
+      "precision_at_all_percent": 4.7733321827021475,
+      "recall_at_all_percent": 32.297697815485634,
+      "hop_groundedness_percent": 73.845216276865,
+      "retrieval_status": "available_for_exported_workspace_inventory",
+      "retrieved_set": "exported_workspace_inventory",
+      "workspace_count_discrepancies": 14,
+      "mean_tool_calls": 33.140845070422536,
+      "tool_calls": {
+        "Bash": 2313,
+        "Read": 40
+      },
+      "total_tool_calls": 2353,
+      "tool_error_results": 36,
+      "calls_without_recorded_result": 2,
+      "bash_calls_containing_pull": 161,
+      "sender_mean_tool_calls": 26.070422535211268,
+      "closed_book_accuracy_percent": null,
+      "stage_diagnostics": {
+        "exported_workspace": {
+          "precision_percent": 4.7733321827021475,
+          "recall_percent": 32.297697815485634,
+          "hop_coverage_percent": 73.845216276865,
+          "scope": "Exported materialized-document inventory; not the agent-visible search-returned set, and incomplete for some episodes"
+        },
+        "displayed_pull_previews": {
+          "precision_percent": 15.418343393695507,
+          "recall_percent": 4.511518743795766,
+          "hop_coverage_percent": 25.381531613925976,
+          "scope": "Only mapped document IDs in ranked pull previews actually displayed in tool or background-completion messages; excludes subsequent local searches and document reads"
+        }
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "dataset": "hotpotqa",
+      "questions": 204,
+      "independent_correct": 184,
+      "independent_relaxed_correct": 184,
+      "independent_accuracy_percent": 90.19607843137256,
+      "independent_relaxed_accuracy_percent": 90.19607843137256,
+      "graded_by_api": 202,
+      "terminal_unanswered": 2,
+      "pending_or_unavailable": 0,
+      "strict_disagreements": 1,
+      "relaxed_disagreements": 1,
+      "sender_correct_independent_incorrect": 1,
+      "sender_incorrect_independent_correct": 0,
+      "sender_correct": 185,
+      "sender_relaxed_correct": 185,
+      "sender_accuracy_percent": 90.68627450980392,
+      "sender_relaxed_accuracy_percent": null,
+      "precision_at_all_percent": 3.82370400567714,
+      "recall_at_all_percent": 51.348408451050936,
+      "hop_groundedness_percent": 86.85786435786434,
+      "retrieval_status": "available_for_exported_workspace_inventory",
+      "retrieved_set": "exported_workspace_inventory",
+      "workspace_count_discrepancies": 11,
+      "mean_tool_calls": 13.47549019607843,
+      "tool_calls": {
+        "Bash": 2647,
+        "Read": 102
+      },
+      "total_tool_calls": 2749,
+      "tool_error_results": 46,
+      "calls_without_recorded_result": 2,
+      "bash_calls_containing_pull": 311,
+      "sender_mean_tool_calls": 10.955882352941176,
+      "closed_book_accuracy_percent": null,
+      "stage_diagnostics": {
+        "exported_workspace": {
+          "precision_percent": 3.82370400567714,
+          "recall_percent": 51.348408451050936,
+          "hop_coverage_percent": 86.85786435786434,
+          "scope": "Exported materialized-document inventory; not the agent-visible search-returned set, and incomplete for some episodes"
+        },
+        "displayed_pull_previews": {
+          "precision_percent": 25.535811546840957,
+          "recall_percent": 14.63371606718935,
+          "hop_coverage_percent": 47.27396514161221,
+          "scope": "Only mapped document IDs in ranked pull previews actually displayed in tool or background-completion messages; excludes subsequent local searches and document reads"
+        }
+      }
+    }
+  ],
+  "overall_accuracy": [
+    {
+      "model": "deepseek-v4-flash-meituan",
+      "questions": 423,
+      "strict_correct": 379,
+      "relaxed_correct": 381,
+      "strict_accuracy_percent": 89.59810874704492,
+      "relaxed_accuracy_percent": 90.0709219858156,
+      "sender_strict_correct": 377,
+      "sender_relaxed_correct": 379,
+      "aggregation": "Question-weighted across all four datasets (423 questions); DSQA strict primary, relaxed separately"
+    },
+    {
+      "model": "glm-5.3-flash",
+      "questions": 423,
+      "strict_correct": 342,
+      "relaxed_correct": 347,
+      "strict_accuracy_percent": 80.85106382978724,
+      "relaxed_accuracy_percent": 82.03309692671395,
+      "sender_strict_correct": 344,
+      "sender_relaxed_correct": 349,
+      "aggregation": "Question-weighted across all four datasets (423 questions); DSQA strict primary, relaxed separately"
+    }
+  ],
+  "accuracy_judge": {
+    "status": "complete",
+    "records": 846,
+    "api_requests": 798,
+    "counts": {
+      "graded": 798,
+      "terminal_unanswered": 48
+    },
+    "judge_model": "gpt-6.1-sol",
+    "reasoning": "high",
+    "protocol": "Exact Piika scalar and official CMASS DSQA dual-verdict prompts; tools disabled; store=false; all 846 questions retained",
+    "returned_models": {
+      "gpt-6.1-sol": 798
+    }
+  },
+  "retrieval_definition": "Deduplicated original ClimbMix document IDs in the submitted workspace inventory across all recorded pulls, including documents not individually previewed or opened.",
+  "retrieval_verdict": "Leaderboard P@all, R@all and hop groundedness use the exported workspace inventory. This is a corpus-retrieval-stage view, distinct from search-result previews. Forty-five episodes report more materialized documents than their exported inventory contains, so scores describe the released inventories and may differ from complete workspace coverage. Exact agent-visible search-returned sets remain unavailable because some local searches suppress filenames.",
+  "mapping_validation": "The filename rule embeds the original ClimbMix ID and the first eight SHA-256 hex digits of that ID. All 738,351 explicit metadata records match this rule and their recorded rank. Only validated identifiers are used; no IDs are inferred from document prose.",
+  "aggregation": "Per-dataset question macro averages with all released questions retained. No overall leaderboard ranking.",
+  "qrels_limitation": "Frozen v2026.10.25 qrels; unjudged documents count as non-relevant; no qrel expansion. Primary and diagnostic hop scores use the pinned official evaluator and private inclusion/exclusion hop mappings.",
+  "tool_usage": "Mean of all actual Bash + Read invocations in selected trajectories, including failures, background polling and administrative commands. A pull is a shell command within Bash and is not counted a second time. These tools differ from Piika search/read_document.",
+  "missing_information": [
+    "Complete workspace inventories for the 45 episodes with materialization-count discrepancies.",
+    "Source document IDs for all returned passages when local searches suppress filenames, if agent-visible retrieval scoring is desired.",
+    "CMASS-specific pull adapter source and commit, effective corpus retriever configuration, model checkpoint revisions and sampling parameters.",
+    "Earlier attempts and the complete retry-selection history."
+  ]
+}

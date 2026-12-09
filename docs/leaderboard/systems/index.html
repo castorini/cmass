@@ -54,6 +54,8 @@
       <a href="#system-rank4gen-qwen-standard">Qwen 3.5 9B + Rank4Gen</a>
       <a href="#system-rank4gen-qwen-index">Qwen 3.5 9B + Rank4Gen (index)</a>
       <!-- rank4gen-nav:end -->
+      <a href="#system-dr-dci-deepseek">DeepSeek-V4-Flash (high) · DR-DCI</a>
+      <a href="#system-dr-dci-glm">GLM-5.3-Flash (high) · DR-DCI</a>
     </nav>
   </div>
 </section>
@@ -445,6 +447,131 @@
   </div>
 </section>
 <!-- rank4gen-systems:end -->
+
+
+<section class="section system-entry" id="dr-dci-deepseek">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Dynamic corpus workspace</p>
+      <h2 id="system-dr-dci-deepseek" tabindex="-1">DeepSeek-V4-Flash (high) · DR-DCI</h2>
+    </div>
+    <div class="prose">
+      <p>DR-DCI gives DeepSeek-V4-Flash a document workspace that grows during research. The agent formulates a retrieval query and calls <code>pull</code> through Bash to copy full ClimbMix documents into the workspace. It then uses shell searches and document reads to investigate the collection, refine its questions and gather evidence for an answer. Documents remain available across subsequent search and reading steps.</p>
+      <p>Each pull displays a short ranked filename preview while making a larger document set available on disk. This separates corpus retrieval from local exploration: the model can search inside the accumulated collection, open individual files and request another pull when it needs new sources.</p>
+      <p><a href="https://arxiv.org/abs/2606.14885">Paper</a> &middot; <a href="https://github.com/EigenTom/DR-DCI">Project code</a> &middot; <a href="https://huggingface.co/datasets/eigentom/dr-dci_cmass_eval_results/tree/ef64044e0da1197a02b529a96402c250fc6248c8/deepseek-v4-flash-meituan">Pinned run archive</a></p>
+    </div>
+    <h3 id="setup-dr-dci-deepseek">Run configuration</h3>
+    <dl class="metric-list">
+      <dt>Generator</dt><dd><code>deepseek-v4-flash-meituan</code>, with high effort recorded in Claude Code. Backend-specific reasoning controls, checkpoint revision and sampling parameters are unavailable.</dd>
+      <dt>Harness</dt><dd>Claude Code 2.1.232 with DR-DCI’s CMASS adapter and the <code>Bash</code> and <code>Read</code> tools. <code>pull</code> runs inside Bash. Each episode begins with an empty document workspace.</dd>
+      <dt>Retrieval and local search</dt><dd>The initial instruction requests a pull of 600 documents; subsequent requests in this submission use 300, 400, 500 or 600. A pull copies full documents into the workspace and previews up to 20 new filenames. The agent searches these files with shell commands and opens documents as needed. The CMASS adapter’s corpus retriever, parameters and source commit are unavailable; the reference project’s configurable retrieval backends do not establish which backend produced this submission.</dd>
+      <dt>Budget and attempts</dt><dd>1,800 seconds per episode. 181 primary attempts and 242 selected retries replacing attempts affected by HTTP 429 errors. Only selected trajectories contribute to the scores and tool counts; earlier attempts are absent from the export.</dd>
+      <dt>Coverage</dt><dd>All 423 questions in CMASS v2026.10.25: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. All questions remain in the denominator, including 13 terminal failures: 11 BCP, one TRQA and one DSQA. Twelve of these terminate at a 100-turn limit.</dd>
+    </dl>
+    <div class="prose">
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the same Piika/CMASS prompts as the other leaderboard entries, with tools disabled. DSQA uses strict complete-set accuracy, with relaxed accuracy reported separately.</p>
+      <p>Precision, recall and hop groundedness count the full documents in the exported workspace inventory as retrieved, deduplicated across pulls. A document contributes even if it was not individually previewed or opened. The scores therefore measure corpus retrieval into the workspace, before local passage selection. <a href="https://github.com/castorini/cmass/blob/main/evaluation/dr_dci_results.json">Aggregate evaluation data</a> record the pinned versions and separate retrieval stages.</p>
+    </div>
+    <details class="tool-breakdown" id="dr-dci-deepseek-tool-usage">
+      <summary>DeepSeek-V4-Flash · DR-DCI: tool usage</summary>
+      <p>T.C. counts every Bash and Read invocation in the selected trajectories, including failed calls, background polling and administrative commands. A pull inside Bash counts once. These tools perform different amounts of work from Piika’s search and read_document tools.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="DeepSeek-V4-Flash (high) · DR-DCI tool counts">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Bash</th><th scope="col">Read</th><th scope="col">Total calls</th><th scope="col">Calls / question</th></tr></thead>
+          <tbody>
+            <tr><td>BCP</td><td>80</td><td>3440</td><td>54</td><td>3494</td><td>43.68</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>1609</td><td>35</td><td>1644</td><td>24.18</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>2534</td><td>33</td><td>2567</td><td>36.15</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>2257</td><td>46</td><td>2303</td><td>11.29</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="tool-breakdown" id="dr-dci-deepseek-retrieval-stages">
+      <summary>DeepSeek-V4-Flash · DR-DCI: retrieved-set definition and stage coverage</summary>
+      <p>The exported workspace inventory is the retrieval set used in the main leaderboard. Ranked pull previews are shown separately to describe the smaller set of filenames displayed immediately after retrieval. Local shell searches and document reads provide additional access to the workspace contents.</p>
+      <p>For this entry, 5 episodes report more materialized documents than their exported inventories contain. Scores use the released document-ID inventories and may differ from complete workspace coverage. Some local searches also suppress filenames, so exact scores for the complete set of agent-visible search results are unavailable.</p>
+      <p>Scores are question-level macro averages over the full released subsets, with documents deduplicated across pulls. Hop coverage includes retained inclusion and exclusion hops using the private mappings. Frozen CMASS v2026.10.25 qrels are used throughout; unjudged documents count as non-relevant.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="DeepSeek-V4-Flash (high) · DR-DCI retrieval stages">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Document set</th><th scope="col">Precision (%)</th><th scope="col">Recall (%)</th><th scope="col">Hop coverage (%)</th></tr></thead>
+          <tbody>
+            <tr><td>BCP</td><td>Displayed pull previews</td><td>21.80</td><td>9.47</td><td>49.56</td></tr>
+            <tr><td>BCP</td><td>Exported workspace</td><td>4.39</td><td>37.60</td><td>76.77</td></tr>
+            <tr><td>TRQA</td><td>Displayed pull previews</td><td>43.68</td><td>12.78</td><td>73.04</td></tr>
+            <tr><td>TRQA</td><td>Exported workspace</td><td>7.71</td><td>56.14</td><td>94.36</td></tr>
+            <tr><td>DSQA</td><td>Displayed pull previews</td><td>20.22</td><td>5.75</td><td>39.84</td></tr>
+            <tr><td>DSQA</td><td>Exported workspace</td><td>5.28</td><td>38.82</td><td>86.26</td></tr>
+            <tr><td>HotpotQA</td><td>Displayed pull previews</td><td>33.21</td><td>19.95</td><td>64.61</td></tr>
+            <tr><td>HotpotQA</td><td>Exported workspace</td><td>3.79</td><td>52.19</td><td>91.94</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section system-entry" id="dr-dci-glm">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Dynamic corpus workspace</p>
+      <h2 id="system-dr-dci-glm" tabindex="-1">GLM-5.3-Flash (high) · DR-DCI</h2>
+    </div>
+    <div class="prose">
+      <p>DR-DCI gives GLM-5.3-Flash a document workspace that grows during research. The agent formulates a retrieval query and calls <code>pull</code> through Bash to copy full ClimbMix documents into the workspace. It then uses shell searches and document reads to investigate the collection, refine its questions and gather evidence for an answer. Documents remain available across subsequent search and reading steps.</p>
+      <p>Each pull displays a short ranked filename preview while making a larger document set available on disk. This separates corpus retrieval from local exploration: the model can search inside the accumulated collection, open individual files and request another pull when it needs new sources.</p>
+      <p><a href="https://arxiv.org/abs/2606.14885">Paper</a> &middot; <a href="https://github.com/EigenTom/DR-DCI">Project code</a> &middot; <a href="https://huggingface.co/datasets/eigentom/dr-dci_cmass_eval_results/tree/ef64044e0da1197a02b529a96402c250fc6248c8/glm-5.3-flash">Pinned run archive</a></p>
+    </div>
+    <h3 id="setup-dr-dci-glm">Run configuration</h3>
+    <dl class="metric-list">
+      <dt>Generator</dt><dd><code>glm-5.3-flash</code>, with high effort recorded in Claude Code. Backend-specific reasoning controls, checkpoint revision and sampling parameters are unavailable.</dd>
+      <dt>Harness</dt><dd>Claude Code 2.1.232 with DR-DCI’s CMASS adapter and the <code>Bash</code> and <code>Read</code> tools. <code>pull</code> runs inside Bash. Each episode begins with an empty document workspace.</dd>
+      <dt>Retrieval and local search</dt><dd>The initial instruction requests a pull of 600 documents; subsequent requests in this submission use 300, 400, 500 or 600. A pull copies full documents into the workspace and previews up to 20 new filenames. The agent searches these files with shell commands and opens documents as needed. The CMASS adapter’s corpus retriever, parameters and source commit are unavailable; the reference project’s configurable retrieval backends do not establish which backend produced this submission.</dd>
+      <dt>Budget and attempts</dt><dd>1,800 seconds per episode. 416 primary attempts and seven selected BCP reruns with a 600-second tool timeout. Only selected trajectories contribute to the scores and tool counts; earlier attempts are absent from the export.</dd>
+      <dt>Coverage</dt><dd>All 423 questions in CMASS v2026.10.25: BCP 80, TRQA 68, DSQA 71 and HotpotQA 204. All questions remain in the denominator, including 35 terminal failures: 24 BCP, one TRQA, eight DSQA and two HotpotQA.</dd>
+    </dl>
+    <div class="prose">
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the same Piika/CMASS prompts as the other leaderboard entries, with tools disabled. DSQA uses strict complete-set accuracy, with relaxed accuracy reported separately.</p>
+      <p>Precision, recall and hop groundedness count the full documents in the exported workspace inventory as retrieved, deduplicated across pulls. A document contributes even if it was not individually previewed or opened. The scores therefore measure corpus retrieval into the workspace, before local passage selection. <a href="https://github.com/castorini/cmass/blob/main/evaluation/dr_dci_results.json">Aggregate evaluation data</a> record the pinned versions and separate retrieval stages.</p>
+    </div>
+    <details class="tool-breakdown" id="dr-dci-glm-tool-usage">
+      <summary>GLM-5.3-Flash · DR-DCI: tool usage</summary>
+      <p>T.C. counts every Bash and Read invocation in the selected trajectories, including failed calls, background polling and administrative commands. A pull inside Bash counts once. These tools perform different amounts of work from Piika’s search and read_document tools.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="GLM-5.3-Flash (high) · DR-DCI tool counts">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Bash</th><th scope="col">Read</th><th scope="col">Total calls</th><th scope="col">Calls / question</th></tr></thead>
+          <tbody>
+            <tr><td>BCP</td><td>80</td><td>3150</td><td>64</td><td>3214</td><td>40.18</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>1361</td><td>34</td><td>1395</td><td>20.51</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>2313</td><td>40</td><td>2353</td><td>33.14</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>2647</td><td>102</td><td>2749</td><td>13.48</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="tool-breakdown" id="dr-dci-glm-retrieval-stages">
+      <summary>GLM-5.3-Flash · DR-DCI: retrieved-set definition and stage coverage</summary>
+      <p>The exported workspace inventory is the retrieval set used in the main leaderboard. Ranked pull previews are shown separately to describe the smaller set of filenames displayed immediately after retrieval. Local shell searches and document reads provide additional access to the workspace contents.</p>
+      <p>For this entry, 40 episodes report more materialized documents than their exported inventories contain. Scores use the released document-ID inventories and may differ from complete workspace coverage. Some local searches also suppress filenames, so exact scores for the complete set of agent-visible search results are unavailable.</p>
+      <p>Scores are question-level macro averages over the full released subsets, with documents deduplicated across pulls. Hop coverage includes retained inclusion and exclusion hops using the private mappings. Frozen CMASS v2026.10.25 qrels are used throughout; unjudged documents count as non-relevant.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="GLM-5.3-Flash (high) · DR-DCI retrieval stages">
+        <table class="data">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Document set</th><th scope="col">Precision (%)</th><th scope="col">Recall (%)</th><th scope="col">Hop coverage (%)</th></tr></thead>
+          <tbody>
+            <tr><td>BCP</td><td>Displayed pull previews</td><td>15.18</td><td>6.01</td><td>31.73</td></tr>
+            <tr><td>BCP</td><td>Exported workspace</td><td>4.29</td><td>31.87</td><td>65.94</td></tr>
+            <tr><td>TRQA</td><td>Displayed pull previews</td><td>36.91</td><td>9.99</td><td>51.67</td></tr>
+            <tr><td>TRQA</td><td>Exported workspace</td><td>7.88</td><td>54.74</td><td>91.63</td></tr>
+            <tr><td>DSQA</td><td>Displayed pull previews</td><td>15.42</td><td>4.51</td><td>25.38</td></tr>
+            <tr><td>DSQA</td><td>Exported workspace</td><td>4.77</td><td>32.30</td><td>73.85</td></tr>
+            <tr><td>HotpotQA</td><td>Displayed pull previews</td><td>25.54</td><td>14.63</td><td>47.27</td></tr>
+            <tr><td>HotpotQA</td><td>Exported workspace</td><td>3.82</td><td>51.35</td><td>86.86</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
 
 </main>
 

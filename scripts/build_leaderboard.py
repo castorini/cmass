@@ -19,6 +19,8 @@ SETS = [("bcp", "BrowseComp-Plus (BCP)"), ("trqa", "Total Recall QA (TRQA)"),
 MODELS = {
     "sol": ("GPT-6.1 Sol", "https://developers.openai.com/api/docs/models/gpt-6.1-sol", "OpenAI", "API", "high reasoning effort"),
     "gemma": ("Gemma 4 31B", "https://huggingface.co/google/gemma-4-31B-it", "Google DeepMind", "open weights", "IT, thinking enabled"),
+    "dr-dci-deepseek": ("DeepSeek-V4-Flash", "https://arxiv.org/abs/2606.14885", "", "", "high Claude Code effort"),
+    "dr-dci-glm": ("GLM-5.3-Flash", "https://arxiv.org/abs/2606.14885", "", "", "high Claude Code effort"),
     "qwen": ("Qwen 3.5 9B", "https://huggingface.co/Qwen/Qwen3.5-9B", "Qwen", "open weights", "thinking enabled"),
 }
 # Affiliations identify the system or baseline team, not the model provider.
@@ -27,6 +29,7 @@ TEAMS = {
     "Piika": ("University of Waterloo", "https://arxiv.org/abs/2608.20317"),
     "JevGPT": ("KAUST", "https://arxiv.org/abs/2610.18272v2"),
     "RARG++": ("Tencent · IIE-CAS", "https://arxiv.org/abs/2607.24223v2"),
+    "DR-DCI": ("UofT · Texas A&M · Waterloo · UCSD · Verdent · NetMind", "https://arxiv.org/abs/2606.14885"),
     "Rank4Gen": ("ECUST · Tencent · UCAS · ISCAS", "https://arxiv.org/abs/2601.11273v2"),
 }
 COLS = ["acc", "p_all", "r_all", "hg", "tc", "cb"]
@@ -47,6 +50,10 @@ def rarg_results() -> dict:
 
 def rank4gen_results() -> dict:
     return json.loads((ROOT / "evaluation/rank4gen_results.json").read_text())
+
+
+def dr_dci_results() -> dict:
+    return json.loads((ROOT / "evaluation/dr_dci_results.json").read_text())
 
 
 def table() -> dict:
@@ -135,6 +142,35 @@ def table() -> dict:
             unavailable_notes={"tc": "Document-read counts are unavailable; total tool calls cannot be computed."}))
     if seen != {(ds, variant) for ds, _ in SETS for variant in expected_variants}:
         raise ValueError("Expected all four datasets for every Rank4Gen variant")
+    dr = dr_dci_results()
+    if dr["dataset_release"] != results["qrels_release"] or dr["versions"]["dataset-source"] != results["dataset_revision"]:
+        raise ValueError("Leaderboard systems must use the same pinned qrels")
+    if dr["status"] != "leaderboard_accuracy_verified" or dr["accuracy_judge"]["status"] != "complete":
+        raise ValueError("Independent DR-DCI accuracy is required for ranking")
+    expected_models = {"deepseek-v4-flash-meituan": "dr-dci-deepseek", "glm-5.3-flash": "dr-dci-glm"}
+    if set(dr["systems"]) != set(expected_models):
+        raise ValueError("Expected both submitted DR-DCI models")
+    seen = set()
+    for r in dr["results"]:
+        ds, model = r["dataset"], r["model"]
+        if (ds, model) in seen or r["questions"] != COUNTS[ds] or r["pending_or_unavailable"]:
+            raise ValueError("Duplicate, incomplete or ungraded DR-DCI cohort")
+        if r["graded_by_api"] + r["terminal_unanswered"] != COUNTS[ds] or r["independent_accuracy_percent"] is None:
+            raise ValueError("Independent DR-DCI accuracy is required for ranking")
+        seen.add((ds, model))
+        setup = dr["systems"][model]
+        data[ds].append(dict(
+            system=expected_models[model], model=expected_models[model], harness="DR-DCI",
+            reasoning="high", info_anchor=setup["info_anchor"], tool_anchor=setup["tool_anchor"],
+            acc=r["independent_accuracy_percent"],
+            relaxed=r["independent_relaxed_accuracy_percent"] if ds == "dsqa" else None,
+            cb=None, tc=r["mean_tool_calls"], p_all=r["precision_at_all_percent"],
+            r_all=r["recall_at_all_percent"], hg=r["hop_groundedness_percent"],
+            retrieval_anchor=setup["info_anchor"].removeprefix("system-") + "-retrieval-stages",
+            metric_notes={k: "Retrieval set: exported workspace inventory. Definition and coverage limitations open in a new tab."
+                          for k in ("p_all", "r_all", "hg")}))
+    if seen != {(ds, model) for ds, _ in SETS for model in expected_models}:
+        raise ValueError("Expected all four datasets for each DR-DCI model")
     return data
 
 
@@ -165,6 +201,9 @@ def rows() -> list[str]:
                     value = f'<span aria-label="Unavailable" title="{reason}">—</span>'
                 else:
                     value = str(one_decimal(r[c]))
+                    if c in r.get("metric_notes", {}):
+                        note = html.escape(r["metric_notes"][c], quote=True)
+                        value = f'<a href="systems/#{r["retrieval_anchor"]}" target="_blank" rel="noopener" title="{note}">{value}</a>'
                 tool_anchor = r.get("tool_anchor", "jev-tool-usage" if r["harness"] == "JevGPT" else None)
                 if c == "tc" and tool_anchor:
                     value = f'<a class="tool-detail" href="systems/#{tool_anchor}" target="_blank" rel="noopener" title="Mean total tool calls per question; breakdown opens in a new tab">{value}</a>'
