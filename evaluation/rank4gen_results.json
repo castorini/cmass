@@ -1,10 +1,10 @@
 {
   "status": "leaderboard_accuracy_verified",
   "family": "Rank4Gen",
-  "paper_url": "https://arxiv.org/abs/2601.11273v2",
+  "paper_url": "https://aclanthology.org/2026.findings-emnlp.942/",
   "code_url": "https://github.com/JOHNNY-fans/Rank4Gen",
   "affiliation": "ECUST · Tencent · UCAS · ISCAS",
-  "affiliation_source": "https://arxiv.org/abs/2601.11273v2",
+  "affiliation_source": "https://aclanthology.org/2026.findings-emnlp.942/",
   "affiliation_full": "East China University of Science and Technology; Tencent; University of Chinese Academy of Sciences; Chinese Information Processing Laboratory, Institute of Software, CAS",
   "dataset_release": "v2026.10.25",
   "versions": {
@@ -253,8 +253,8 @@
       "exclusion_questions": 16,
       "search_calls": 1869,
       "mean_search_calls": 23.3625,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 14,
+      "mean_tool_calls": 23.5375,
       "unique_question_document_pairs": 7180,
       "independent_correct": 22,
       "independent_relaxed_correct": 22,
@@ -262,7 +262,9 @@
       "independent_relaxed_accuracy_percent": 27.5,
       "graded": 80,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 1883
     },
     {
       "dataset": "trqa",
@@ -282,8 +284,8 @@
       "exclusion_questions": 52,
       "search_calls": 713,
       "mean_search_calls": 10.485294117647058,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 19,
+      "mean_tool_calls": 10.764705882352942,
       "unique_question_document_pairs": 2186,
       "independent_correct": 44,
       "independent_relaxed_correct": 44,
@@ -291,7 +293,9 @@
       "independent_relaxed_accuracy_percent": 64.70588235294117,
       "graded": 68,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 732
     },
     {
       "dataset": "dsqa",
@@ -311,8 +315,8 @@
       "exclusion_questions": 56,
       "search_calls": 1315,
       "mean_search_calls": 18.52112676056338,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 64,
+      "mean_tool_calls": 19.422535211267604,
       "unique_question_document_pairs": 4281,
       "independent_correct": 28,
       "independent_relaxed_correct": 39,
@@ -320,7 +324,9 @@
       "independent_relaxed_accuracy_percent": 54.929577464788736,
       "graded": 71,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 1379
     },
     {
       "dataset": "hotpotqa",
@@ -340,8 +346,8 @@
       "exclusion_questions": 37,
       "search_calls": 1648,
       "mean_search_calls": 8.07843137254902,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 72,
+      "mean_tool_calls": 8.431372549019608,
       "unique_question_document_pairs": 5512,
       "independent_correct": 141,
       "independent_relaxed_correct": 141,
@@ -349,7 +355,9 @@
       "independent_relaxed_accuracy_percent": 69.11764705882354,
       "graded": 204,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 1720
     },
     {
       "dataset": "bcp",
@@ -369,8 +377,8 @@
       "exclusion_questions": 16,
       "search_calls": 1882,
       "mean_search_calls": 23.525,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 16,
+      "mean_tool_calls": 23.725,
       "unique_question_document_pairs": 7008,
       "independent_correct": 21,
       "independent_relaxed_correct": 21,
@@ -378,7 +386,9 @@
       "independent_relaxed_accuracy_percent": 26.25,
       "graded": 80,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 1898
     },
     {
       "dataset": "trqa",
@@ -398,8 +408,8 @@
       "exclusion_questions": 52,
       "search_calls": 668,
       "mean_search_calls": 9.823529411764707,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 21,
+      "mean_tool_calls": 10.132352941176471,
       "unique_question_document_pairs": 2078,
       "independent_correct": 48,
       "independent_relaxed_correct": 48,
@@ -407,7 +417,9 @@
       "independent_relaxed_accuracy_percent": 70.58823529411765,
       "graded": 68,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 689
     },
     {
       "dataset": "dsqa",
@@ -427,8 +439,8 @@
       "exclusion_questions": 56,
       "search_calls": 1382,
       "mean_search_calls": 19.464788732394368,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 64,
+      "mean_tool_calls": 20.366197183098592,
       "unique_question_document_pairs": 4075,
       "independent_correct": 31,
       "independent_relaxed_correct": 39,
@@ -436,7 +448,9 @@
       "independent_relaxed_accuracy_percent": 54.929577464788736,
       "graded": 71,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 1446
     },
     {
       "dataset": "hotpotqa",
@@ -456,8 +470,8 @@
       "exclusion_questions": 37,
       "search_calls": 1625,
       "mean_search_calls": 7.965686274509804,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 55,
+      "mean_tool_calls": 8.235294117647058,
       "unique_question_document_pairs": 5268,
       "independent_correct": 137,
       "independent_relaxed_correct": 137,
@@ -465,7 +479,9 @@
       "independent_relaxed_accuracy_percent": 67.15686274509804,
       "graded": 204,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 1680
     },
     {
       "dataset": "bcp",
@@ -485,8 +501,8 @@
       "exclusion_questions": 16,
       "search_calls": 3279,
       "mean_search_calls": 40.9875,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 817,
+      "mean_tool_calls": 51.2,
       "unique_question_document_pairs": 16914,
       "independent_correct": 19,
       "independent_relaxed_correct": 19,
@@ -494,7 +510,9 @@
       "independent_relaxed_accuracy_percent": 23.75,
       "graded": 80,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 4096
     },
     {
       "dataset": "trqa",
@@ -514,8 +532,8 @@
       "exclusion_questions": 52,
       "search_calls": 913,
       "mean_search_calls": 13.426470588235293,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 471,
+      "mean_tool_calls": 20.36764705882353,
       "unique_question_document_pairs": 4362,
       "independent_correct": 42,
       "independent_relaxed_correct": 42,
@@ -523,7 +541,9 @@
       "independent_relaxed_accuracy_percent": 61.76470588235294,
       "graded": 68,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 1,
+      "total_tool_calls": 1385
     },
     {
       "dataset": "dsqa",
@@ -543,8 +563,8 @@
       "exclusion_questions": 56,
       "search_calls": 1852,
       "mean_search_calls": 26.08450704225352,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 831,
+      "mean_tool_calls": 37.816901408450704,
       "unique_question_document_pairs": 7908,
       "independent_correct": 26,
       "independent_relaxed_correct": 38,
@@ -552,7 +572,9 @@
       "independent_relaxed_accuracy_percent": 53.521126760563384,
       "graded": 71,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 2,
+      "total_tool_calls": 2685
     },
     {
       "dataset": "hotpotqa",
@@ -572,8 +594,8 @@
       "exclusion_questions": 37,
       "search_calls": 2121,
       "mean_search_calls": 10.397058823529411,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 875,
+      "mean_tool_calls": 14.696078431372548,
       "unique_question_document_pairs": 7535,
       "independent_correct": 138,
       "independent_relaxed_correct": 138,
@@ -581,7 +603,9 @@
       "independent_relaxed_accuracy_percent": 67.6470588235294,
       "graded": 204,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 2,
+      "total_tool_calls": 2998
     },
     {
       "dataset": "bcp",
@@ -601,8 +625,8 @@
       "exclusion_questions": 16,
       "search_calls": 3320,
       "mean_search_calls": 41.5,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 833,
+      "mean_tool_calls": 51.9375,
       "unique_question_document_pairs": 17109,
       "independent_correct": 13,
       "independent_relaxed_correct": 13,
@@ -610,7 +634,9 @@
       "independent_relaxed_accuracy_percent": 16.25,
       "graded": 80,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 2,
+      "total_tool_calls": 4155
     },
     {
       "dataset": "trqa",
@@ -630,8 +656,8 @@
       "exclusion_questions": 52,
       "search_calls": 740,
       "mean_search_calls": 10.882352941176471,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 482,
+      "mean_tool_calls": 17.970588235294116,
       "unique_question_document_pairs": 3713,
       "independent_correct": 49,
       "independent_relaxed_correct": 49,
@@ -639,7 +665,9 @@
       "independent_relaxed_accuracy_percent": 72.05882352941177,
       "graded": 68,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 1222
     },
     {
       "dataset": "dsqa",
@@ -659,8 +687,8 @@
       "exclusion_questions": 56,
       "search_calls": 1542,
       "mean_search_calls": 21.718309859154928,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 786,
+      "mean_tool_calls": 32.7887323943662,
       "unique_question_document_pairs": 7195,
       "independent_correct": 33,
       "independent_relaxed_correct": 40,
@@ -668,7 +696,9 @@
       "independent_relaxed_accuracy_percent": 56.33802816901409,
       "graded": 71,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 2328
     },
     {
       "dataset": "hotpotqa",
@@ -688,8 +718,8 @@
       "exclusion_questions": 37,
       "search_calls": 2026,
       "mean_search_calls": 9.931372549019608,
-      "read_document_calls": null,
-      "mean_tool_calls": null,
+      "read_document_calls": 897,
+      "mean_tool_calls": 14.32843137254902,
       "unique_question_document_pairs": 7942,
       "independent_correct": 131,
       "independent_relaxed_correct": 131,
@@ -697,14 +727,16 @@
       "independent_relaxed_accuracy_percent": 64.2156862745098,
       "graded": 204,
       "sender_correct": null,
-      "closed_book_accuracy_percent": null
+      "closed_book_accuracy_percent": null,
+      "other_calls": 0,
+      "total_tool_calls": 2923
     }
   ],
   "retrieval_view": "Union of original ClimbMix IDs in the submitted chronological search_steps; internal BM25 candidates are not counted unless displayed.",
   "retrieval_verification": "Matches the official search-returned definition under the export specification; raw trajectories are absent, so the export cannot be independently reconstructed. Search depth varies from default five up to twenty.",
   "aggregation": "Question macro averages within each dataset and system; all released questions retained. No leaderboard overall score.",
   "qrels_limitation": "Frozen v2026.10.25; unjudged documents count as non-relevant; no expansion",
-  "tool_usage": "Only search invocations are exported. Document-read counts and total tool calls are unavailable; mean search calls must not be substituted for total T.C.",
+  "tool_usage": "T.C. is the mean number of recorded tool invocations per question in the selected scored attempt: search + read_document + other calls. Repeated calls, separate read pages, unsuccessful invocations and searches with no hits each count. Search previews are not document reads. Other calls are attempts to invoke unavailable tools. All questions remain in the denominator.",
   "accuracy_judge": {
     "status": "complete",
     "expected": 1692,
@@ -716,7 +748,7 @@
     "protocol": "Exact Piika scalar and official CMASS DSQA dual-verdict prompts; tools disabled; store=false"
   },
   "missing_information": [
-    "Raw tool responses, original BM25 pools, reranker requests/responses, document reads and final citations are absent.",
+    "Raw tool responses, original BM25 pools, reranker requests/responses, document-read outputs and final citations are absent.",
     "Only submitted search-export consistency can be checked; displayed-hit semantics follow the archive specification.",
     "The final generation hashes and scored manifests referenced in the README are not included.",
     "Previous attempts and the exact retry/selection policy cannot be reconstructed.",
@@ -740,5 +772,15 @@
     "question_text_identity": "not verifiable from this export; released IDs and declared dataset revision match",
     "raw_trace_integrity": "not verifiable from this export"
   },
-  "sender_comparison": "Unavailable: no sender accuracy scores or judgments are in the archive."
+  "sender_comparison": "Unavailable: no sender accuracy scores or judgments are in the archive.",
+  "tool_call_verification": {
+    "archive_sha256": "988973c8390f1b739c0e9233cf8fcaf8ab262d6a51c6d680f8922f7397443400",
+    "question_records": 1692,
+    "total_search_calls": 26895,
+    "total_read_document_calls": 6317,
+    "total_other_calls": 7,
+    "total_tool_calls": 33219,
+    "checks": "All four exports match the scored runs on dataset, query ID, model and attempt label. Chronological call steps are contiguous. Every search links to the matching original search step and status. Per-question counts and all run totals reconcile.",
+    "limitation": "Original generation hashes, scored manifests and full tool responses are not supplied; raw-trajectory integrity cannot be independently verified."
+  }
 }

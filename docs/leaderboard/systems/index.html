@@ -280,7 +280,7 @@
     <div class="prose">
       <p>Gemma 4 31B IT controls the search-and-read loop in Piika, while Rank4Gen orders the documents returned by each search. BM25 supplies up to 20 candidates; the ranker considers the query and candidate texts, then produces an ordered list of document indices. The search adapter maps those indices to ClimbMix documents, appends unselected candidates in BM25 order and returns the requested number of hits. The generator uses the resulting previews and document reads to decide its next action and compose an answer.</p>
       <p>Rank4Gen is trained through supervised fine-tuning and preference optimization to select document sets that support downstream answer quality. The standard checkpoint supports both document-index and snapshot output; this entry uses document indices. Both CMASS checkpoint variants use <code>/index</code> output and the generic <code>default</code> generator description.</p>
-      <p><a href="https://arxiv.org/abs/2601.11273v2">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
+      <p><a href="https://aclanthology.org/2026.findings-emnlp.942/">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
     </div>
     <h3 id="setup-rank4gen-gemma-standard">Run configuration</h3>
     <dl class="defs">
@@ -295,20 +295,22 @@
     <h3>Reading the results</h3>
     <div class="prose">
       <p>P@all, R@all and H.G. use the unique original ClimbMix IDs in the exported search responses, deduplicated across calls. Internal BM25 candidates enter these scores only when returned to the agent. Scores use the frozen <code>v2026.10.25</code> qrels and include inclusion and exclusion hops; unjudged documents count as non-relevant.</p>
-      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The run export includes final answers and chronological search-hit lists, but omits full tool responses, document-read counts and earlier attempts. Retrieval scores therefore depend on the export’s displayed-hit definition; total T.C. is unavailable. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The exports include final answers, chronological search-hit lists and tool invocations for the scored attempts. Full tool responses and earlier attempts are not included, so retrieval scores depend on the export’s displayed-hit definition. T.C. counts searches, document reads and other attempted tool calls, averaged over all questions. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
     </div>
     <details class="tool-breakdown" id="rank4gen-gemma-standard-tool-usage">
-      <summary>Gemma 4 31B + Rank4Gen: search usage</summary>
-      <p>Search counts include invalid invocations, which return no documents. Mean search usage is reported separately from total tool calls because document-read counts are unavailable.</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Gemma 4 31B + Rank4Gen search counts">
+      <summary>Gemma 4 31B + Rank4Gen: tool usage</summary>
+      <p>Each invocation counts once, including repeated calls, separate document pages, unsuccessful calls and searches with no hits. Search previews do not count as reads. Other calls are attempts to invoke unavailable tools. T.C. is total calls divided by the number of questions.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Gemma 4 31B + Rank4Gen tool counts">
         <table class="data">
-          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Searches / question</th><th scope="col">Read calls</th><th scope="col">Total calls</th></tr></thead>
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Read calls</th><th scope="col">Other calls</th><th scope="col">Total calls</th><th scope="col">T.C. / question</th></tr></thead>
+          <!-- rank4gen-gemma-standard-tools:start -->
           <tbody>
-            <tr><td>BCP</td><td>80</td><td>1882</td><td>23.52</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>TRQA</td><td>68</td><td>668</td><td>9.82</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>DSQA</td><td>71</td><td>1382</td><td>19.46</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>HotpotQA</td><td>204</td><td>1625</td><td>7.97</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>BCP</td><td>80</td><td>1882</td><td>16</td><td>0</td><td>1898</td><td>23.7</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>668</td><td>21</td><td>0</td><td>689</td><td>10.1</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>1382</td><td>64</td><td>0</td><td>1446</td><td>20.4</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>1625</td><td>55</td><td>0</td><td>1680</td><td>8.2</td></tr>
           </tbody>
+          <!-- rank4gen-gemma-standard-tools:end -->
         </table>
       </div>
     </details>
@@ -324,7 +326,7 @@
     <div class="prose">
       <p>Gemma 4 31B IT controls the search-and-read loop in Piika, while Rank4Gen orders the documents returned by each search. BM25 supplies up to 20 candidates; the ranker considers the query and candidate texts, then produces an ordered list of document indices. The search adapter maps those indices to ClimbMix documents, appends unselected candidates in BM25 order and returns the requested number of hits. The generator uses the resulting previews and document reads to decide its next action and compose an answer.</p>
       <p>Rank4Gen is trained through supervised fine-tuning and preference optimization to select document sets that support downstream answer quality. The index-specialized checkpoint is trained for document-index output. Both CMASS checkpoint variants use <code>/index</code> output and the generic <code>default</code> generator description.</p>
-      <p><a href="https://arxiv.org/abs/2601.11273v2">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B-index">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
+      <p><a href="https://aclanthology.org/2026.findings-emnlp.942/">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B-index">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
     </div>
     <h3 id="setup-rank4gen-gemma-index">Run configuration</h3>
     <dl class="defs">
@@ -339,20 +341,22 @@
     <h3>Reading the results</h3>
     <div class="prose">
       <p>P@all, R@all and H.G. use the unique original ClimbMix IDs in the exported search responses, deduplicated across calls. Internal BM25 candidates enter these scores only when returned to the agent. Scores use the frozen <code>v2026.10.25</code> qrels and include inclusion and exclusion hops; unjudged documents count as non-relevant.</p>
-      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The run export includes final answers and chronological search-hit lists, but omits full tool responses, document-read counts and earlier attempts. Retrieval scores therefore depend on the export’s displayed-hit definition; total T.C. is unavailable. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The exports include final answers, chronological search-hit lists and tool invocations for the scored attempts. Full tool responses and earlier attempts are not included, so retrieval scores depend on the export’s displayed-hit definition. T.C. counts searches, document reads and other attempted tool calls, averaged over all questions. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
     </div>
     <details class="tool-breakdown" id="rank4gen-gemma-index-tool-usage">
-      <summary>Gemma 4 31B + Rank4Gen (index): search usage</summary>
-      <p>Search counts include invalid invocations, which return no documents. Mean search usage is reported separately from total tool calls because document-read counts are unavailable.</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Gemma 4 31B + Rank4Gen (index) search counts">
+      <summary>Gemma 4 31B + Rank4Gen (index): tool usage</summary>
+      <p>Each invocation counts once, including repeated calls, separate document pages, unsuccessful calls and searches with no hits. Search previews do not count as reads. Other calls are attempts to invoke unavailable tools. T.C. is total calls divided by the number of questions.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Gemma 4 31B + Rank4Gen (index) tool counts">
         <table class="data">
-          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Searches / question</th><th scope="col">Read calls</th><th scope="col">Total calls</th></tr></thead>
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Read calls</th><th scope="col">Other calls</th><th scope="col">Total calls</th><th scope="col">T.C. / question</th></tr></thead>
+          <!-- rank4gen-gemma-index-tools:start -->
           <tbody>
-            <tr><td>BCP</td><td>80</td><td>1869</td><td>23.36</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>TRQA</td><td>68</td><td>713</td><td>10.49</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>DSQA</td><td>71</td><td>1315</td><td>18.52</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>HotpotQA</td><td>204</td><td>1648</td><td>8.08</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>BCP</td><td>80</td><td>1869</td><td>14</td><td>0</td><td>1883</td><td>23.5</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>713</td><td>19</td><td>0</td><td>732</td><td>10.8</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>1315</td><td>64</td><td>0</td><td>1379</td><td>19.4</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>1648</td><td>72</td><td>0</td><td>1720</td><td>8.4</td></tr>
           </tbody>
+          <!-- rank4gen-gemma-index-tools:end -->
         </table>
       </div>
     </details>
@@ -368,7 +372,7 @@
     <div class="prose">
       <p>Qwen 3.5 9B controls the search-and-read loop in Piika, while Rank4Gen orders the documents returned by each search. BM25 supplies up to 20 candidates; the ranker considers the query and candidate texts, then produces an ordered list of document indices. The search adapter maps those indices to ClimbMix documents, appends unselected candidates in BM25 order and returns the requested number of hits. The generator uses the resulting previews and document reads to decide its next action and compose an answer.</p>
       <p>Rank4Gen is trained through supervised fine-tuning and preference optimization to select document sets that support downstream answer quality. The standard checkpoint supports both document-index and snapshot output; this entry uses document indices. Both CMASS checkpoint variants use <code>/index</code> output and the generic <code>default</code> generator description.</p>
-      <p><a href="https://arxiv.org/abs/2601.11273v2">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
+      <p><a href="https://aclanthology.org/2026.findings-emnlp.942/">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
     </div>
     <h3 id="setup-rank4gen-qwen-standard">Run configuration</h3>
     <dl class="defs">
@@ -383,20 +387,22 @@
     <h3>Reading the results</h3>
     <div class="prose">
       <p>P@all, R@all and H.G. use the unique original ClimbMix IDs in the exported search responses, deduplicated across calls. Internal BM25 candidates enter these scores only when returned to the agent. Scores use the frozen <code>v2026.10.25</code> qrels and include inclusion and exclusion hops; unjudged documents count as non-relevant.</p>
-      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The run export includes final answers and chronological search-hit lists, but omits full tool responses, document-read counts and earlier attempts. Retrieval scores therefore depend on the export’s displayed-hit definition; total T.C. is unavailable. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The exports include final answers, chronological search-hit lists and tool invocations for the scored attempts. Full tool responses and earlier attempts are not included, so retrieval scores depend on the export’s displayed-hit definition. T.C. counts searches, document reads and other attempted tool calls, averaged over all questions. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
     </div>
     <details class="tool-breakdown" id="rank4gen-qwen-standard-tool-usage">
-      <summary>Qwen 3.5 9B + Rank4Gen: search usage</summary>
-      <p>Search counts include invalid invocations, which return no documents. Mean search usage is reported separately from total tool calls because document-read counts are unavailable.</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen 3.5 9B + Rank4Gen search counts">
+      <summary>Qwen 3.5 9B + Rank4Gen: tool usage</summary>
+      <p>Each invocation counts once, including repeated calls, separate document pages, unsuccessful calls and searches with no hits. Search previews do not count as reads. Other calls are attempts to invoke unavailable tools. T.C. is total calls divided by the number of questions.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen 3.5 9B + Rank4Gen tool counts">
         <table class="data">
-          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Searches / question</th><th scope="col">Read calls</th><th scope="col">Total calls</th></tr></thead>
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Read calls</th><th scope="col">Other calls</th><th scope="col">Total calls</th><th scope="col">T.C. / question</th></tr></thead>
+          <!-- rank4gen-qwen-standard-tools:start -->
           <tbody>
-            <tr><td>BCP</td><td>80</td><td>3320</td><td>41.50</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>TRQA</td><td>68</td><td>740</td><td>10.88</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>DSQA</td><td>71</td><td>1542</td><td>21.72</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>HotpotQA</td><td>204</td><td>2026</td><td>9.93</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>BCP</td><td>80</td><td>3320</td><td>833</td><td>2</td><td>4155</td><td>51.9</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>740</td><td>482</td><td>0</td><td>1222</td><td>18.0</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>1542</td><td>786</td><td>0</td><td>2328</td><td>32.8</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>2026</td><td>897</td><td>0</td><td>2923</td><td>14.3</td></tr>
           </tbody>
+          <!-- rank4gen-qwen-standard-tools:end -->
         </table>
       </div>
     </details>
@@ -412,7 +418,7 @@
     <div class="prose">
       <p>Qwen 3.5 9B controls the search-and-read loop in Piika, while Rank4Gen orders the documents returned by each search. BM25 supplies up to 20 candidates; the ranker considers the query and candidate texts, then produces an ordered list of document indices. The search adapter maps those indices to ClimbMix documents, appends unselected candidates in BM25 order and returns the requested number of hits. The generator uses the resulting previews and document reads to decide its next action and compose an answer.</p>
       <p>Rank4Gen is trained through supervised fine-tuning and preference optimization to select document sets that support downstream answer quality. The index-specialized checkpoint is trained for document-index output. Both CMASS checkpoint variants use <code>/index</code> output and the generic <code>default</code> generator description.</p>
-      <p><a href="https://arxiv.org/abs/2601.11273v2">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B-index">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
+      <p><a href="https://aclanthology.org/2026.findings-emnlp.942/">Paper</a> &middot; <a href="https://github.com/JOHNNY-fans/Rank4Gen">Ranker code</a> &middot; <a href="https://huggingface.co/JohnnyFan/Rank4Gen-DPO-Qwen3-8B-index">Ranker checkpoint</a> &middot; <a href="https://github.com/castorini/piika/tree/c0447d78a9f1a63fd86460a29a24cfb4bba14817">Piika base</a></p>
     </div>
     <h3 id="setup-rank4gen-qwen-index">Run configuration</h3>
     <dl class="defs">
@@ -427,20 +433,22 @@
     <h3>Reading the results</h3>
     <div class="prose">
       <p>P@all, R@all and H.G. use the unique original ClimbMix IDs in the exported search responses, deduplicated across calls. Internal BM25 candidates enter these scores only when returned to the agent. Scores use the frozen <code>v2026.10.25</code> qrels and include inclusion and exclusion hops; unjudged documents count as non-relevant.</p>
-      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The run export includes final answers and chronological search-hit lists, but omits full tool responses, document-read counts and earlier attempts. Retrieval scores therefore depend on the export’s displayed-hit definition; total T.C. is unavailable. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
+      <p>Accuracy uses independent GPT-6.1 Sol high judgments with the published CMASS prompts and tools disabled. DSQA reports strict complete-set accuracy and relaxed subset accuracy. All questions remain in the denominator. The exports include final answers, chronological search-hit lists and tool invocations for the scored attempts. Full tool responses and earlier attempts are not included, so retrieval scores depend on the export’s displayed-hit definition. T.C. counts searches, document reads and other attempted tool calls, averaged over all questions. <a href="https://github.com/castorini/cmass/blob/main/evaluation/rank4gen_results.json">Aggregate evaluation data</a> include configuration and verification details.</p>
     </div>
     <details class="tool-breakdown" id="rank4gen-qwen-index-tool-usage">
-      <summary>Qwen 3.5 9B + Rank4Gen (index): search usage</summary>
-      <p>Search counts include invalid invocations, which return no documents. Mean search usage is reported separately from total tool calls because document-read counts are unavailable.</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen 3.5 9B + Rank4Gen (index) search counts">
+      <summary>Qwen 3.5 9B + Rank4Gen (index): tool usage</summary>
+      <p>Each invocation counts once, including repeated calls, separate document pages, unsuccessful calls and searches with no hits. Search previews do not count as reads. Other calls are attempts to invoke unavailable tools. T.C. is total calls divided by the number of questions.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen 3.5 9B + Rank4Gen (index) tool counts">
         <table class="data">
-          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Searches / question</th><th scope="col">Read calls</th><th scope="col">Total calls</th></tr></thead>
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Questions</th><th scope="col">Search calls</th><th scope="col">Read calls</th><th scope="col">Other calls</th><th scope="col">Total calls</th><th scope="col">T.C. / question</th></tr></thead>
+          <!-- rank4gen-qwen-index-tools:start -->
           <tbody>
-            <tr><td>BCP</td><td>80</td><td>3279</td><td>40.99</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>TRQA</td><td>68</td><td>913</td><td>13.43</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>DSQA</td><td>71</td><td>1852</td><td>26.08</td><td>Unavailable</td><td>Unavailable</td></tr>
-            <tr><td>HotpotQA</td><td>204</td><td>2121</td><td>10.40</td><td>Unavailable</td><td>Unavailable</td></tr>
+            <tr><td>BCP</td><td>80</td><td>3279</td><td>817</td><td>0</td><td>4096</td><td>51.2</td></tr>
+            <tr><td>TRQA</td><td>68</td><td>913</td><td>471</td><td>1</td><td>1385</td><td>20.4</td></tr>
+            <tr><td>DSQA</td><td>71</td><td>1852</td><td>831</td><td>2</td><td>2685</td><td>37.8</td></tr>
+            <tr><td>HotpotQA</td><td>204</td><td>2121</td><td>875</td><td>2</td><td>2998</td><td>14.7</td></tr>
           </tbody>
+          <!-- rank4gen-qwen-index-tools:end -->
         </table>
       </div>
     </details>

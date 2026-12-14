@@ -30,7 +30,7 @@ TEAMS = {
     "JevGPT": ("KAUST", "https://arxiv.org/abs/2610.18272v2"),
     "RARG++": ("Tencent · IIE-CAS", "https://arxiv.org/abs/2607.24223v2"),
     "DR-DCI": ("UofT · Texas A&M · Waterloo · UCSD · Verdent · NetMind", "https://arxiv.org/abs/2606.14885"),
-    "Rank4Gen": ("ECUST · Tencent · UCAS · ISCAS", "https://arxiv.org/abs/2601.11273v2"),
+    "Rank4Gen": ("ECUST · Tencent · UCAS · ISCAS", "https://aclanthology.org/2026.findings-emnlp.942/"),
 }
 COLS = ["acc", "p_all", "r_all", "hg", "tc", "cb"]
 BOLD = {"acc", "p_all", "r_all", "hg", "cb"}
@@ -128,6 +128,9 @@ def table() -> dict:
             raise ValueError("Duplicate, incomplete or ungraded Rank4Gen cohort")
         if r["independent_accuracy_percent"] is None:
             raise ValueError("Independent Rank4Gen accuracy is required for ranking")
+        if (r["total_tool_calls"] != r["search_calls"] + r["read_document_calls"] + r["other_calls"]
+                or r["mean_tool_calls"] != r["total_tool_calls"] / r["questions"]):
+            raise ValueError("Rank4Gen tool counts must reconcile with the question denominator")
         seen.add((ds, variant))
         setup = rank4["systems"][variant]
         data[ds].append(dict(
@@ -135,11 +138,11 @@ def table() -> dict:
             model=setup["generator"], harness="Piika", team="Rank4Gen",
             harness_label="Piika + Rank4Gen" + (" (index)" if variant.endswith("-index") else ""),
             info_anchor="system-rank4gen-" + variant,
+            tool_anchor="rank4gen-" + variant + "-tool-usage",
             acc=r["independent_accuracy_percent"],
             relaxed=r["independent_relaxed_accuracy_percent"] if ds == "dsqa" else None,
             cb=None, tc=r["mean_tool_calls"], p_all=r["precision_at_all_percent"],
-            r_all=r["recall_at_all_percent"], hg=r["hop_coverage_percent"],
-            unavailable_notes={"tc": "Document-read counts are unavailable; total tool calls cannot be computed."}))
+            r_all=r["recall_at_all_percent"], hg=r["hop_coverage_percent"]))
     if seen != {(ds, variant) for ds, _ in SETS for variant in expected_variants}:
         raise ValueError("Expected all four datasets for every Rank4Gen variant")
     dr = dr_dci_results()
@@ -248,9 +251,25 @@ def rarg_tool_rows() -> list[str]:
     return ['          <tbody><tr>' + ''.join(f'<td>{html.escape(v)}</td>' for v in values) + '</tr></tbody>']
 
 
+def rank4gen_tool_rows(variant: str) -> list[str]:
+    data = {r["dataset"]: r for r in rank4gen_results()["results"] if r["model"] == variant}
+    out = ['          <tbody>']
+    for ds, _ in SETS:
+        r = data[ds]
+        values = [ds.upper() if ds != "hotpotqa" else "HotpotQA", str(r["questions"])]
+        values += [str(r[k]) for k in ("search_calls", "read_document_calls", "other_calls", "total_tool_calls")]
+        values += [str(one_decimal(r["mean_tool_calls"]))]
+        out.append('            <tr>' + ''.join(f'<td>{html.escape(v)}</td>' for v in values) + '</tr>')
+    out.append('          </tbody>')
+    return out
+
+
 def main() -> None:
+    system_sections = [("jev-tools", tool_rows()), ("rarg-tools", rarg_tool_rows())]
+    system_sections += [("rank4gen-" + variant + "-tools", rank4gen_tool_rows(variant))
+                        for variant in rank4gen_results()["systems"]]
     for page, sections in [(PAGE, [("rows", rows())]),
-                           (SYSTEM_PAGE, [("jev-tools", tool_rows()), ("rarg-tools", rarg_tool_rows())])]:
+                           (SYSTEM_PAGE, system_sections)]:
         text = page.read_text()
         for name, content in sections:
             start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
